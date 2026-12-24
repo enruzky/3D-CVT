@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>3D Matic CVT Simulator — SMK TBSM</title>
+<title>3D Matic CVT Simulator (Vario) — SMK TBSM</title>
 <style>
   :root {
     --bg: #0e131b;
@@ -47,7 +47,7 @@
     position: fixed; top: 12px; left: 12px; z-index: 10;
     background: var(--panel); border: 1px solid var(--border);
     backdrop-filter: blur(8px); border-radius: 10px;
-    padding: 10px 14px; max-width: 360px;
+    padding: 10px 14px; max-width: 375px;
   }
   header h1 { font-size: 15px; font-weight: 700; color: #fff; }
   header p { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -75,12 +75,13 @@
   }
   button:hover { background: rgba(56,189,248,0.2); border-color: var(--accent); }
   button.active { background: var(--accent); color: #0b1120; font-weight: 600; border-color: var(--accent); }
+  button.active-warn { background: var(--warn); color: #0b1120; font-weight: 700; border-color: var(--warn); }
 
   aside {
-    position: fixed; top: 12px; right: 12px; bottom: 64px; width: 310px;
+    position: fixed; top: 12px; right: 12px; bottom: 64px; width: 320px;
     z-index: 10; background: var(--panel); border: 1px solid var(--border);
     backdrop-filter: blur(10px); border-radius: 12px;
-    padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+    padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
     transition: transform 0.2s ease;
   }
   .section-title {
@@ -88,22 +89,41 @@
     color: var(--accent); font-weight: 700; margin-bottom: 6px;
     border-bottom: 1px solid var(--border); padding-bottom: 4px;
   }
-  .control { margin-bottom: 9px; }
+  .control { margin-bottom: 8px; }
   .control label {
-    display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    font-size: 11.3px; margin-bottom: 3px;
   }
+  .control label .lbl-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
   .control label span.val { font-variant-numeric: tabular-nums; font-weight: 600; color: #fff; }
+  .rate-tag {
+    font-size: 9.2px; font-weight: 700; padding: 0 4px; border-radius: 3px;
+    font-variant-numeric: tabular-nums; min-width: 18px; text-align: center;
+  }
+  .rate-warn { background: rgba(245, 158, 11, 0.22); color: #fbbf24; }
+  .rate-hot { background: rgba(239, 68, 68, 0.28); color: #f87171; }
   input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; height: 5px; }
   .wear-slider input[type="range"] { accent-color: var(--warn); }
+  .load-slider input[type="range"] { accent-color: #fb7185; }
 
   .phase-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
   .phase-btns button { font-size: 11px; padding: 5px 6px; text-align: center; }
 
+  .autowear-row {
+    display: flex; align-items: center; gap: 5px; margin-bottom: 7px;
+  }
+  .autowear-row .speed-group {
+    display: flex; gap: 3px; margin-left: auto; transition: opacity 0.15s;
+  }
+  .autowear-row .speed-group.dim { opacity: 0.4; }
+  .autowear-row button { font-size: 10.5px; padding: 4px 7px; }
+  .autowear-hint { font-size: 9.6px; color: var(--muted); margin-bottom: 8px; line-height: 1.35; }
+
   .flow-bar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 3px;
     background: rgba(0,0,0,0.34); border: 1px solid var(--border);
-    border-radius: 8px; padding: 6px 8px; margin-bottom: 7px;
-    font-size: 9.5px; font-weight: 600;
+    border-radius: 8px; padding: 6px 7px; margin-bottom: 7px;
+    font-size: 9.2px; font-weight: 600;
   }
   .flow-node {
     padding: 2px 5px; border-radius: 4px;
@@ -113,36 +133,42 @@
   .flow-node.wheel-on { background: rgba(34,197,94,0.22); color: #4ade80; }
   .flow-node.slip { background: rgba(245,158,11,0.25); color: #fbbf24; }
   .flow-node.bad { background: rgba(239,68,68,0.25); color: #f87171; }
-  .flow-arrow { color: var(--muted); font-size: 10px; }
+  .flow-arrow { color: var(--muted); font-size: 9.5px; }
 
   .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .metric {
     background: rgba(0,0,0,0.34); border: 1px solid var(--border);
-    border-radius: 8px; padding: 7px 8px;
+    border-radius: 8px; padding: 6px 8px;
   }
-  .metric .k { font-size: 9.5px; color: var(--muted); }
-  .metric .v { font-size: 13px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; margin-top: 2px; }
-  .metric .sub { font-size: 9px; color: var(--muted); margin-top: 1px; }
+  .metric .k { font-size: 9.3px; color: var(--muted); }
+  .metric .v { font-size: 12.6px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .metric .sub { font-size: 8.8px; color: var(--muted); margin-top: 1px; }
 
-  .symptoms {
+  .domino-box, .symptoms {
     background: rgba(0,0,0,0.34); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 10px; font-size: 11px; line-height: 1.45;
+    border-radius: 8px; padding: 7px 9px; font-size: 10.6px; line-height: 1.42;
   }
-  .symptom-item { margin-bottom: 5px; display: flex; gap: 6px; align-items: flex-start; }
-  .symptom-item:last-child { margin-bottom: 0; }
+  .domino-box { border-color: rgba(245, 158, 11, 0.28); margin-top: 7px; }
+  .domino-header {
+    font-size: 9.2px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--warn); font-weight: 700; margin-bottom: 4px;
+  }
+  .domino-item, .symptom-item { margin-bottom: 4.5px; display: flex; gap: 6px; align-items: flex-start; }
+  .domino-item:last-child, .symptom-item:last-child { margin-bottom: 0; }
+  .domino-chain { color: #fde68a; font-weight: 700; white-space: nowrap; flex-shrink: 0; font-size: 9.5px; margin-top: 1px; }
   .badge {
     display: inline-block; padding: 1px 5px; border-radius: 4px;
-    font-size: 9.5px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+    font-size: 9.2px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
   }
   .b-ok { background: rgba(34,197,94,0.2); color: #4ade80; }
   .b-warn { background: rgba(245,158,11,0.2); color: #fbbf24; }
   .b-bad { background: rgba(239,68,68,0.25); color: #f87171; }
 
-  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 10.5px; color: var(--muted); }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 10.2px; color: var(--muted); }
   .legend div { display: flex; align-items: center; gap: 5px; }
   .dot { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
 
-  #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; display: none; }
   .label-3d {
     position: absolute; transform: translate(-50%, -100%);
     background: rgba(10, 15, 25, 0.88); color: #f1f5f9;
@@ -156,20 +182,29 @@
 
   @media (max-width: 920px), (max-height: 520px) {
     #btn-panel { display: inline-block; }
-    header { max-width: 260px; padding: 7px 10px; }
+    header { max-width: 265px; padding: 7px 10px; }
     header h1 { font-size: 13px; }
     header p { display: none; }
     #phase-pill { font-size: 9.5px; padding: 2px 7px; margin-top: 4px; }
     .toolbar { bottom: 8px; padding: 5px 7px; gap: 5px; }
     .toolbar button { font-size: 11px; padding: 5px 8px; }
     aside {
-      top: 66px; right: 8px; bottom: 52px;
-      width: min(290px, 48vw);
+      top: 66px; right: 8px; bottom: 50px;
+      width: min(310px, 48vw);
       transform: translateX(calc(100% + 20px));
     }
     aside.open { transform: translateX(0); }
-    .label-3d { font-size: 9px; padding: 2px 4px; }
-    .label-3d small { font-size: 7.5px; }
+    .label-3d { font-size: 8.8px; padding: 1.5px 4px; }
+    .label-3d small { font-size: 7.4px; }
+  }
+
+  @media (max-width: 520px) {
+    header { max-width: calc(100vw - 24px); }
+    aside {
+      top: 72px; right: 8px; left: 8px; width: auto;
+      transform: translateX(calc(100% + 24px));
+    }
+    aside.open { transform: translateX(0); }
   }
 </style>
 </head>
@@ -184,17 +219,21 @@
 </div>
 
 <header>
-  <h1>CVT Matic 3D Simulator (TBSM)</h1>
-  <p>Drag to orbit • Scroll/Pinch to zoom • Cutaway view</p>
+  <h1>CVT Matic 3D Simulator — Vario (TBSM)</h1>
+  <p>Drag to orbit • Scroll/Pinch to zoom • True-scale left cutaway</p>
   <div id="phase-pill">1. IDLE / LANGSAM • Kopling Lepas</div>
 </header>
 
 <aside>
   <div>
-    <div class="section-title">Throttle & Mode / Gas & Kecepatan</div>
+    <div class="section-title">Throttle &amp; Road Load / Gas &amp; Beban</div>
     <div class="control">
       <label><span>Engine RPM (Putaran Mesin)</span><span class="val" id="rpm-val">1,500</span></label>
       <input type="range" id="rpm-slider" min="1500" max="9500" step="50" value="1500" />
+    </div>
+    <div class="control load-slider">
+      <label><span>Road Load / Tanjakan (Beban)</span><span class="val" id="load-val">40%</span></label>
+      <input type="range" id="load-slider" min="20" max="100" step="5" value="40" />
     </div>
     <div class="control">
       <label><span>Slow Motion (Gerak Lambat)</span><span class="val" id="speed-val">0.30x</span></label>
@@ -214,21 +253,43 @@
   </div>
 
   <div>
-    <div class="section-title">Component Wear / Keausan (0–100%)</div>
+    <div class="section-title">Component Wear &amp; Domino Effect</div>
+    <div class="autowear-row">
+      <button id="btn-autowear">Auto-Wear: OFF</button>
+      <div class="speed-group dim" id="wear-speed-group">
+        <button class="wear-speed" data-scale="1">1×</button>
+        <button class="wear-speed active" data-scale="20">20×</button>
+        <button class="wear-speed" data-scale="60">60×</button>
+      </div>
+    </div>
+    <div class="autowear-hint" id="autowear-hint">Set 1 part worn, then switch <b>Auto-Wear: ON</b> to watch heat &amp; dust spread damage to neighboring parts.</div>
+
     <div class="control wear-slider">
-      <label><span>Roller Wear (Peyang)</span><span class="val" id="w-roller-val">0%</span></label>
+      <label>
+        <span>Roller Wear (Peyang)</span>
+        <span class="lbl-right"><span class="rate-tag" id="r-roller"></span><span class="val" id="w-roller-val">0%</span></span>
+      </label>
       <input type="range" id="w-roller" min="0" max="100" value="0" />
     </div>
     <div class="control wear-slider">
-      <label><span>V-Belt Wear (Aus / Glazing)</span><span class="val" id="w-belt-val">0%</span></label>
+      <label>
+        <span>V-Belt Wear (Aus / Glazing)</span>
+        <span class="lbl-right"><span class="rate-tag" id="r-belt"></span><span class="val" id="w-belt-val">0%</span></span>
+      </label>
       <input type="range" id="w-belt" min="0" max="100" value="0" />
     </div>
     <div class="control wear-slider">
-      <label><span>Clutch & Bell (Kampas / Mangkok)</span><span class="val" id="w-clutch-val">0%</span></label>
+      <label>
+        <span>Clutch &amp; Bell (Kampas / Mangkok)</span>
+        <span class="lbl-right"><span class="rate-tag" id="r-clutch"></span><span class="val" id="w-clutch-val">0%</span></span>
+      </label>
       <input type="range" id="w-clutch" min="0" max="100" value="0" />
     </div>
     <div class="control wear-slider">
-      <label><span>Torque Spring (Per CVT Lemah)</span><span class="val" id="w-spring-val">0%</span></label>
+      <label>
+        <span>Torque Spring (Per CVT Lemah)</span>
+        <span class="lbl-right"><span class="rate-tag" id="r-spring"></span><span class="val" id="w-spring-val">0%</span></span>
+      </label>
       <input type="range" id="w-spring" min="0" max="100" value="0" />
     </div>
   </div>
@@ -237,7 +298,9 @@
     <div class="section-title">Workshop Diagnostics / Diagnostik</div>
     <div class="flow-bar" id="flow-bar">
       <span class="flow-node on">Mesin</span><span class="flow-arrow">→</span>
+      <span class="flow-node on">Primary</span><span class="flow-arrow">→</span>
       <span class="flow-node on" id="fn-belt">V-Belt</span><span class="flow-arrow">→</span>
+      <span class="flow-node on">Sec.</span><span class="flow-arrow">→</span>
       <span class="flow-node" id="fn-clutch">Kopling: Lepas</span><span class="flow-arrow">→</span>
       <span class="flow-node" id="fn-wheel">Roda</span>
     </div>
@@ -245,7 +308,7 @@
       <div class="metric">
         <div class="k">Pulley Ratio (Rasio)</div>
         <div class="v" id="m-ratio">2.35 : 1</div>
-        <div class="sub" id="m-ratio-note">Berat / Torsi</div>
+        <div class="sub" id="m-ratio-note">Berat / Torsi Awal</div>
       </div>
       <div class="metric">
         <div class="k">Wheel Speed (Kecepatan)</div>
@@ -255,13 +318,31 @@
       <div class="metric">
         <div class="k">Belt Slip (Selip Belt)</div>
         <div class="v" id="m-bslip">0%</div>
+        <div class="sub" id="m-belt-temp">Belt: 42°C</div>
       </div>
       <div class="metric">
         <div class="k">Clutch Slip (Selip Kopling)</div>
         <div class="v" id="m-cslip">0%</div>
+        <div class="sub" id="m-bell-temp">Bell: 42°C</div>
+      </div>
+      <div class="metric">
+        <div class="k">CVT Housing Temp</div>
+        <div class="v" id="m-cvt-temp">42 °C</div>
+        <div class="sub" id="m-cvt-note">Normal / Cool</div>
+      </div>
+      <div class="metric">
+        <div class="k">Sim Mileage (Jarak)</div>
+        <div class="v" id="m-odom">0 km</div>
+        <div class="sub" id="m-odom-note">Auto-Wear OFF</div>
       </div>
     </div>
-    <div class="symptoms" id="symptom-box" style="margin-top:8px;"></div>
+
+    <div class="domino-box">
+      <div class="domino-header">Active Domino Effect (Efek Berantai)</div>
+      <div id="domino-box"></div>
+    </div>
+
+    <div class="symptoms" id="symptom-box" style="margin-top:7px;"></div>
   </div>
 
   <div>
@@ -269,22 +350,24 @@
     <div class="legend">
       <div><span class="dot" style="background:#38bdf8;"></span>Primary Pulley</div>
       <div><span class="dot" style="background:#f59e0b;"></span>Roller Weights</div>
-      <div><span class="dot" style="background:#e0f2fe;border:1px solid #38bdf8;"></span>V-Belt + Marker</div>
+      <div><span class="dot" style="background:#38bdf8;border:1px solid #e0f2fe;"></span>V-Belt + Marker</div>
       <div><span class="dot" style="background:#a78bfa;"></span>Secondary Sheave</div>
       <div><span class="dot" style="background:#ef4444;"></span>Torque Spring</div>
       <div><span class="dot" style="background:#22c55e;"></span>Clutch Shoes</div>
-      <div><span class="dot" style="background:#94a3b8;"></span>Clutch Bell</div>
+      <div><span class="dot" style="background:linear-gradient(90deg,#94a3b8,#4f46e5);"></span>Bell (Normal→Gosong)</div>
       <div><span class="dot" style="background:#eab308;"></span>Reduction Gears</div>
     </div>
   </div>
 </aside>
 
 <div class="toolbar">
-  <button class="cam-btn active" data-cam="overview">Overview</button>
+  <button class="cam-btn active" data-cam="scooter">Full Scooter</button>
+  <button class="cam-btn" data-cam="overview">CVT Overview</button>
   <button class="cam-btn" data-cam="primary">Primary Sheave</button>
   <button class="cam-btn" data-cam="belt">V-Belt</button>
-  <button class="cam-btn" data-cam="secondary">Secondary & Clutch</button>
-  <button id="btn-labels" class="active">3D Labels: ON</button>
+  <button class="cam-btn" data-cam="secondary">Secondary &amp; Clutch</button>
+  <button id="btn-frame" class="active">Frame: ON</button>
+  <button id="btn-labels">3D Labels: OFF</button>
   <button id="btn-panel">Controls</button>
 </div>
 
@@ -341,18 +424,17 @@ function initSimulator() {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0e131b);
-  scene.fog = new THREE.Fog(0x0e131b, 20, 48);
+  scene.fog = new THREE.Fog(0x0e131b, 185, 380);
 
-  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-  camera.position.set(1.2, 3.6, 12.6);
-
+  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / Math.max(1, window.innerHeight), 0.2, 340);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
   container.appendChild(renderer.domElement);
 
   let contextLost = false;
   renderer.domElement.addEventListener('webglcontextlost', e => {
-    e.preventDefault(); contextLost = true;
+    e.preventDefault();
+    contextLost = true;
     showStatusError('WebGL context was lost by the GPU.', 'Try closing other tabs or lowering RPM.');
   });
   renderer.domElement.addEventListener('webglcontextrestored', () => {
@@ -363,43 +445,92 @@ function initSimulator() {
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.target.set(0.6, 0.15, 0);
-  controls.minDistance = 2.5;
-  controls.maxDistance = 26;
+  controls.minDistance = 2.6;
+  controls.maxDistance = 185;
 
-  // Lighting
-  scene.add(new THREE.AmbientLight(0xbdd7ff, 0.72));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
-  keyLight.position.set(6, 10, 10);
-  scene.add(keyLight);
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
-  rimLight.position.set(-8, 4, -6);
-  scene.add(rimLight);
-  const fillLight = new THREE.PointLight(0xffeedd, 0.48, 25);
-  fillLight.position.set(2, -3, 8);
-  scene.add(fillLight);
+  let camGoal = null;
+  controls.addEventListener('start', () => { camGoal = null; });
 
-  const grid = new THREE.GridHelper(32, 32, 0x1e293b, 0x151d2b);
-  grid.position.y = -3.1;
-  scene.add(grid);
-
-  // ==================== SHARED EXACT V-GROOVE GEOMETRY ====================
+  // ==================== SHARED PARAMETRIC CONSTANTS ====================
+  // Scale: ~1 unit = 40 mm so the Honda Vario matches CVT proportions cleanly
   const PRIMARY_X = -3.1;
   const SECONDARY_X = 3.1;
   const CENTER_DIST = SECONDARY_X - PRIMARY_X; // 6.2
   const BASE_Y = 0.2;
 
-  const R_IN = 0.62;
+  // V-groove & trapezoid belt exact matching constants
+  const R_IN = 0.50;
   const R_OUT = 2.08;
-  const K_SLOPE = 0.19;        // dz/dr (~10.7 deg half-angle) matching trapezoid belt slope
+  const K_SLOPE = 0.19;
   const SHEAVE_THICK = 0.11;
-  const R1_MIN = 0.85;
+  const R1_MIN = 0.86;
   const R1_MAX = 1.90;
-  const BELT_HALF_H = 0.15;    // belt radial height = 0.30
-  const BELT_TOP_W = 0.58;     // belt outer width at r + 0.15
-  const BELT_BOT_W = BELT_TOP_W - 2 * K_SLOPE * (BELT_HALF_H * 2); // 0.523? No: 0.58 - 0.114 = 0.466
-  const D_MAX = 2 * K_SLOPE * (R1_MAX - R1_MIN); // 0.399 total axial slide
-  const Z_INNER_BASE = (BELT_TOP_W / 2) - K_SLOPE * (R1_MIN + BELT_HALF_H - R_IN); // 0.2178
+  const BELT_HALF_H = 0.15;
+  const BELT_TOP_W = 0.58;
+  const BELT_BOT_W = BELT_TOP_W - 2 * K_SLOPE * (BELT_HALF_H * 2);
+  const D_MAX = 2 * K_SLOPE * (R1_MAX - R1_MIN);
+  const Z_INNER_BASE = (BELT_TOP_W / 2) - K_SLOPE * (R1_MIN + BELT_HALF_H - R_IN);
+
+  // True-scale Honda Vario 125/150 chassis & 14" wheel dimensions
+  const REAR_X = SECONDARY_X + 1.15;  // 4.25
+  const WHEELBASE = 32.0;             // ~1,280 mm
+  const FRONT_X = REAR_X - WHEELBASE; // -27.75
+  const AXLE_Y = BASE_Y - 1.35;       // -1.15
+  const TIRE_R = 5.42;
+  const TIRE_TUBE = 1.08;
+  const TIRE_OUTER_R = TIRE_R + TIRE_TUBE; // 6.50
+  const RIM_R = 4.46;
+  const GROUND_Y = AXLE_Y - TIRE_OUTER_R;  // -7.65
+  const BIKE_Z = -3.35;
+
+  function getScooterCam() {
+    const w = window.innerWidth;
+    const h = Math.max(1, window.innerHeight);
+    const aspect = w / h;
+    const panelOpen = w > 920 && h > 520;
+    const xMid = panelOpen ? -5.0 : -10.8;
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(21));
+    const distV = 19.5 / tanHalf;
+    const distH = (panelOpen ? 29.5 : 27.5) / (tanHalf * aspect);
+    const zDist = Math.min(165, Math.max(panelOpen ? 60 : 54, Math.max(distV, distH)));
+    return {
+      pos: new THREE.Vector3(xMid, 8.8, zDist),
+      target: new THREE.Vector3(xMid, 4.6, BIKE_Z)
+    };
+  }
+  const initCam = getScooterCam();
+  camera.position.copy(initCam.pos);
+  controls.target.copy(initCam.target);
+
+  // ==================== LIGHTING & WORKSHOP FLOOR ====================
+  scene.add(new THREE.AmbientLight(0xc4dbff, 0.78));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+  keyLight.position.set(14, 28, 38);
+  scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.58);
+  rimLight.position.set(-34, 18, -22);
+  scene.add(rimLight);
+  const fillLight = new THREE.PointLight(0xffeedd, 0.42, 95);
+  fillLight.position.set(-4, 2, 16);
+  scene.add(fillLight);
+
+  const grid = new THREE.GridHelper(110, 55, 0x1e293b, 0x141c28);
+  grid.position.set(-11.0, GROUND_Y, BIKE_Z);
+  scene.add(grid);
+
+  // ==================== GEOMETRY HELPERS ====================
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  function addTubeBetween(parent, p1, p2, radius, mat, segs = 12) {
+    const dir = new THREE.Vector3().subVectors(p2, p1);
+    const len = dir.length();
+    if (len < 1e-4) return null;
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, segs), mat);
+    mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    parent.add(mesh);
+    return mesh;
+  }
 
   function createSheaveFace(outerR, innerR, kSlope, dir, color, metalness = 0.62) {
     const depth = kSlope * (outerR - innerR);
@@ -418,12 +549,11 @@ function initSimulator() {
     return new THREE.Mesh(geo, mat);
   }
 
-  // Helper: add radial speed-tracking stripes onto a sheave face
   function addTrackingStripes(parentMesh, dir, count, colorHex) {
     const sMat = new THREE.MeshBasicMaterial({ color: colorHex });
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2;
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.95, 0.03), sMat);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.92, 0.03), sMat);
       const rMid = 1.32;
       const zFace = (SHEAVE_THICK + K_SLOPE * (rMid - R_IN) + 0.015) * dir;
       bar.position.set(Math.cos(a) * rMid, Math.sin(a) * rMid, zFace);
@@ -433,7 +563,332 @@ function initSimulator() {
     }
   }
 
-  // ==================== CUTAWAY CVT HOUSING (REAR SHELL) ====================
+  function createVarioWheel(includeFrontDisc) {
+    const wheel = new THREE.Group();
+    const tireMat = new THREE.MeshStandardMaterial({
+      color: 0x181e27, roughness: 0.88, metalness: 0.08,
+      transparent: true, opacity: includeFrontDisc ? 0.56 : 0.68
+    });
+    const alloyMat = new THREE.MeshStandardMaterial({
+      color: 0x64748b, metalness: 0.72, roughness: 0.32,
+      transparent: true, opacity: includeFrontDisc ? 0.68 : 0.82
+    });
+
+    wheel.add(new THREE.Mesh(new THREE.TorusGeometry(TIRE_R, TIRE_TUBE, 14, 42), tireMat));
+    wheel.add(new THREE.Mesh(
+      new THREE.CylinderGeometry(RIM_R, RIM_R, 1.15, 34, 1, true).rotateX(Math.PI / 2),
+      new THREE.MeshStandardMaterial({
+        color: 0x475569, metalness: 0.68, roughness: 0.34,
+        side: THREE.DoubleSide, transparent: true, opacity: includeFrontDisc ? 0.56 : 0.74
+      })
+    ));
+    wheel.add(new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 1.38, 22).rotateX(Math.PI / 2), alloyMat));
+
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const pHub = new THREE.Vector3(Math.cos(a) * 0.65, Math.sin(a) * 0.65, 0);
+      const pRimL = new THREE.Vector3(Math.cos(a - 0.19) * (RIM_R - 0.08), Math.sin(a - 0.19) * (RIM_R - 0.08), 0);
+      const pRimR = new THREE.Vector3(Math.cos(a + 0.19) * (RIM_R - 0.08), Math.sin(a + 0.19) * (RIM_R - 0.08), 0);
+      addTubeBetween(wheel, pHub, pRimL, 0.145, alloyMat, 8);
+      addTubeBetween(wheel, pHub, pRimR, 0.145, alloyMat, 8);
+    }
+
+    if (includeFrontDisc) {
+      const rotor = new THREE.Mesh(
+        new THREE.RingGeometry(1.15, 2.75, 32),
+        new THREE.MeshStandardMaterial({
+          color: 0x94a3b8, metalness: 0.85, roughness: 0.25,
+          side: THREE.DoubleSide, transparent: true, opacity: 0.72
+        })
+      );
+      rotor.position.z = 0.88;
+      wheel.add(rotor);
+    } else {
+      const spokeMarker = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, RIM_R - 0.85, 0.22),
+        new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.85 })
+      );
+      spokeMarker.position.y = (RIM_R + 0.55) * 0.5;
+      wheel.add(spokeMarker);
+    }
+    return wheel;
+  }
+
+  // ==================== TRUE-SCALE HONDA VARIO FRAME (ON BY DEFAULT) ====================
+  const frameGroup = new THREE.Group();
+  scene.add(frameGroup);
+
+  function buildVarioFrame() {
+    const tubeMat = new THREE.MeshStandardMaterial({
+      color: 0x94a3b8, metalness: 0.65, roughness: 0.38, transparent: true, opacity: 0.55
+    });
+    const darkMetalMat = new THREE.MeshStandardMaterial({
+      color: 0x475569, metalness: 0.68, roughness: 0.40, transparent: true, opacity: 0.60
+    });
+    const bodyShellMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8, metalness: 0.22, roughness: 0.42,
+      transparent: true, opacity: 0.11, depthWrite: false, side: THREE.DoubleSide
+    });
+    const seatShellMat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b, metalness: 0.15, roughness: 0.78,
+      transparent: true, opacity: 0.36, depthWrite: false, side: THREE.DoubleSide
+    });
+    const bodyEdgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.40 });
+    const deckMat = new THREE.MeshStandardMaterial({
+      color: 0x334155, metalness: 0.28, roughness: 0.65, transparent: true, opacity: 0.34, depthWrite: false
+    });
+    const engHintMat = new THREE.MeshStandardMaterial({
+      color: 0x64748b, metalness: 0.55, roughness: 0.45, transparent: true, opacity: 0.26, depthWrite: false
+    });
+
+    [FRONT_X, REAR_X].forEach(wx => {
+      const contact = new THREE.Mesh(
+        new THREE.RingGeometry(0.3, 3.2, 28).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.52, side: THREE.DoubleSide })
+      );
+      contact.position.set(wx, GROUND_Y + 0.03, BIKE_Z);
+      frameGroup.add(contact);
+    });
+
+    const frontWheel = createVarioWheel(true);
+    frontWheel.position.set(FRONT_X, AXLE_Y, BIKE_Z);
+    frameGroup.add(frontWheel);
+
+    [-1.70, 1.70].forEach(dz => {
+      const z = BIKE_Z + dz;
+      addTubeBetween(frameGroup, new THREE.Vector3(FRONT_X, AXLE_Y, z), new THREE.Vector3(-24.30, 5.95, z), 0.42, darkMetalMat, 12);
+      addTubeBetween(frameGroup, new THREE.Vector3(-24.30, 5.95, z), new THREE.Vector3(-23.95, 6.75, z), 0.30, tubeMat, 12);
+    });
+    addTubeBetween(frameGroup, new THREE.Vector3(FRONT_X, AXLE_Y, BIKE_Z - 1.92), new THREE.Vector3(FRONT_X, AXLE_Y, BIKE_Z + 1.92), 0.26, tubeMat, 10);
+
+    const caliper = new THREE.Mesh(
+      new THREE.BoxGeometry(1.15, 1.65, 0.58),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.65 })
+    );
+    caliper.position.set(FRONT_X + 2.15, AXLE_Y + 0.15, BIKE_Z + 0.92);
+    caliper.rotation.z = 0.2;
+    frameGroup.add(caliper);
+
+    addTubeBetween(frameGroup, new THREE.Vector3(-23.95, 6.75, BIKE_Z - 1.85), new THREE.Vector3(-23.95, 6.75, BIKE_Z + 1.85), 0.38, darkMetalMat, 10);
+    addTubeBetween(frameGroup, new THREE.Vector3(-23.95, 6.75, BIKE_Z), new THREE.Vector3(-19.80, 15.38, BIKE_Z), 0.42, darkMetalMat, 12);
+
+    [-1, 1].forEach(s => {
+      const zMid = BIKE_Z + s * 4.8;
+      const zEnd = BIKE_Z + s * 7.6;
+      addTubeBetween(frameGroup, new THREE.Vector3(-19.80, 15.38, BIKE_Z), new THREE.Vector3(-18.80, 16.05, zMid), 0.28, tubeMat, 10);
+      addTubeBetween(frameGroup, new THREE.Vector3(-18.80, 16.05, zMid), new THREE.Vector3(-18.10, 16.15, zEnd), 0.34, darkMetalMat, 10);
+      addTubeBetween(frameGroup, new THREE.Vector3(-18.90, 16.05, BIKE_Z + s * 4.6), new THREE.Vector3(-18.55, 19.85, BIKE_Z + s * 7.2), 0.12, tubeMat, 8);
+      const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.35, 2.25), darkMetalMat);
+      mirror.position.set(-18.55, 20.1, BIKE_Z + s * 7.6);
+      frameGroup.add(mirror);
+    });
+    const meterPod = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.15, 4.4), darkMetalMat);
+    meterPod.position.set(-20.9, 16.1, BIKE_Z);
+    meterPod.rotation.z = -0.35;
+    frameGroup.add(meterPod);
+
+    const fender = new THREE.Mesh(
+      new THREE.TorusGeometry(TIRE_OUTER_R + 0.52, 0.28, 8, 24, Math.PI * 0.48),
+      bodyShellMat
+    );
+    fender.position.set(FRONT_X, AXLE_Y, BIKE_Z);
+    fender.rotation.z = Math.PI * 0.30;
+    fender.scale.z = 4.2;
+    frameGroup.add(fender);
+
+    const noseShape = new THREE.Shape();
+    noseShape.moveTo(-32.2, 8.2);
+    noseShape.lineTo(-26.8, 7.2);
+    noseShape.lineTo(-22.2, 6.2);
+    noseShape.lineTo(-20.2, 2.8);
+    noseShape.lineTo(-19.8, -4.15);
+    noseShape.lineTo(-17.8, -1.65);
+    noseShape.lineTo(-19.5, 14.8);
+    noseShape.lineTo(-23.2, 15.6);
+    noseShape.lineTo(-29.2, 11.4);
+    noseShape.closePath();
+    const noseGeo = new THREE.ExtrudeGeometry(noseShape, { depth: 6.4, bevelEnabled: false });
+    noseGeo.translate(0, 0, -3.2);
+    const noseMesh = new THREE.Mesh(noseGeo, bodyShellMat);
+    noseMesh.position.z = BIKE_Z;
+    frameGroup.add(noseMesh);
+    const noseEdges = new THREE.LineSegments(new THREE.EdgesGeometry(noseGeo, 18), bodyEdgeMat);
+    noseEdges.position.z = BIKE_Z;
+    frameGroup.add(noseEdges);
+
+    const drlMat = new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.9 });
+    [-3.25, 3.25].forEach(dz => {
+      const drlPts = [
+        new THREE.Vector3(-32.0, 8.45, BIKE_Z + dz),
+        new THREE.Vector3(-29.2, 9.75, BIKE_Z + dz),
+        new THREE.Vector3(-25.8, 12.85, BIKE_Z + dz)
+      ];
+      frameGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(drlPts), drlMat));
+    });
+
+    [-1.85, 1.85].forEach(dz => {
+      const z = BIKE_Z + dz;
+      addTubeBetween(frameGroup, new THREE.Vector3(-23.2, 7.9, BIKE_Z + dz * 0.45), new THREE.Vector3(-18.6, -4.0, z), 0.30, tubeMat, 10);
+      addTubeBetween(frameGroup, new THREE.Vector3(-18.6, -4.0, z), new THREE.Vector3(-7.6, -4.0, z), 0.32, tubeMat, 10);
+      addTubeBetween(frameGroup, new THREE.Vector3(-7.6, -4.0, z), new THREE.Vector3(-4.8, 3.8, BIKE_Z + dz * 1.15), 0.30, tubeMat, 10);
+      addTubeBetween(frameGroup, new THREE.Vector3(-4.8, 3.8, BIKE_Z + dz * 1.15), new THREE.Vector3(9.4, 7.6, BIKE_Z + dz * 0.92), 0.30, tubeMat, 10);
+    });
+    addTubeBetween(frameGroup, new THREE.Vector3(-18.6, -4.0, BIKE_Z - 1.85), new THREE.Vector3(-18.6, -4.0, BIKE_Z + 1.85), 0.25, tubeMat, 8);
+    addTubeBetween(frameGroup, new THREE.Vector3(-7.6, -4.0, BIKE_Z - 1.85), new THREE.Vector3(-7.6, -4.0, BIKE_Z + 1.85), 0.25, tubeMat, 8);
+    addTubeBetween(frameGroup, new THREE.Vector3(4.85, 6.4, BIKE_Z - 1.9), new THREE.Vector3(4.85, 6.4, BIKE_Z + 1.9), 0.25, tubeMat, 8);
+
+    [-1, 1].forEach(s => {
+      addTubeBetween(
+        frameGroup,
+        new THREE.Vector3(-4.8, -3.8, BIKE_Z + s * 1.8),
+        new THREE.Vector3(-5.4, GROUND_Y, BIKE_Z + s * 2.45),
+        0.22, darkMetalMat, 8
+      );
+    });
+    addTubeBetween(
+      frameGroup,
+      new THREE.Vector3(-5.4, GROUND_Y + 0.15, BIKE_Z - 2.45),
+      new THREE.Vector3(-5.4, GROUND_Y + 0.15, BIKE_Z + 2.45),
+      0.18, darkMetalMat, 8
+    );
+
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.45, 7.6), deckMat);
+    deck.position.set(-12.8, -1.65, BIKE_Z);
+    frameGroup.add(deck);
+    const deckEdges = new THREE.LineSegments(new THREE.EdgesGeometry(deck.geometry, 20), bodyEdgeMat);
+    deckEdges.position.copy(deck.position);
+    frameGroup.add(deckEdges);
+
+    const belly = new THREE.Mesh(new THREE.BoxGeometry(10.4, 2.35, 6.0), bodyShellMat);
+    belly.position.set(-12.8, -2.95, BIKE_Z);
+    frameGroup.add(belly);
+
+    // Raised mid-bottom arch edge so rear 14" tire clears tail fairing cleanly
+    const tailShape = new THREE.Shape();
+    tailShape.moveTo(-7.4, -4.0);
+    tailShape.lineTo(-6.2, -3.5);
+    tailShape.lineTo(-6.0, 3.2);
+    tailShape.lineTo(-1.0, 5.6);
+    tailShape.lineTo(2.2, 6.2);
+    tailShape.lineTo(6.8, 6.9);
+    tailShape.lineTo(11.8, 10.6);
+    tailShape.lineTo(10.6, 12.1);
+    tailShape.lineTo(1.0, 10.1);
+    tailShape.lineTo(-7.2, 7.8);
+    tailShape.closePath();
+    const tailGeo = new THREE.ExtrudeGeometry(tailShape, { depth: 6.2, bevelEnabled: false });
+    tailGeo.translate(0, 0, -3.1);
+    const tailMesh = new THREE.Mesh(tailGeo, bodyShellMat);
+    tailMesh.position.z = BIKE_Z;
+    frameGroup.add(tailMesh);
+    const tailEdges = new THREE.LineSegments(new THREE.EdgesGeometry(tailGeo, 18), bodyEdgeMat);
+    tailEdges.position.z = BIKE_Z;
+    frameGroup.add(tailEdges);
+
+    const seatShape = new THREE.Shape();
+    seatShape.moveTo(-7.4, 7.85);
+    seatShape.lineTo(0.8, 10.0);
+    seatShape.lineTo(1.6, 11.4);
+    seatShape.lineTo(10.4, 12.1);
+    seatShape.lineTo(10.1, 13.3);
+    seatShape.lineTo(1.6, 12.8);
+    seatShape.lineTo(0.5, 11.5);
+    seatShape.lineTo(-7.2, 10.4);
+    seatShape.closePath();
+    const seatGeo = new THREE.ExtrudeGeometry(seatShape, { depth: 5.2, bevelEnabled: false });
+    seatGeo.translate(0, 0, -2.6);
+    const seatMesh = new THREE.Mesh(seatGeo, seatShellMat);
+    seatMesh.position.z = BIKE_Z;
+    frameGroup.add(seatMesh);
+
+    [-2.0, 2.0].forEach(dz => {
+      addTubeBetween(frameGroup, new THREE.Vector3(9.4, 12.4, BIKE_Z + dz), new THREE.Vector3(12.2, 13.1, BIKE_Z + dz * 0.55), 0.24, tubeMat, 8);
+    });
+    addTubeBetween(frameGroup, new THREE.Vector3(12.2, 13.1, BIKE_Z - 1.1), new THREE.Vector3(12.2, 13.1, BIKE_Z + 1.1), 0.24, tubeMat, 8);
+    const tailLight = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 0.85, 3.2),
+      new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.78 })
+    );
+    tailLight.position.set(11.65, 11.1, BIKE_Z);
+    frameGroup.add(tailLight);
+
+    const rearFenderPts = [
+      new THREE.Vector3(9.8, 8.6, BIKE_Z),
+      new THREE.Vector3(11.6, 5.2, BIKE_Z),
+      new THREE.Vector3(12.6, 0.8, BIKE_Z)
+    ];
+    frameGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rearFenderPts), 14, 0.35, 6, false), darkMetalMat));
+
+    // Left-side rear shock shifted clear of rear tire sidewall (-2.27) and CVT housing arc
+    const shockTop = new THREE.Vector3(4.95, 7.2, -1.55);
+    const shockBot = new THREE.Vector3(6.10, -0.10, -1.55);
+    addTubeBetween(frameGroup, new THREE.Vector3(4.95, 6.41, BIKE_Z + 1.70), shockTop, 0.22, darkMetalMat, 8);
+    addTubeBetween(frameGroup, new THREE.Vector3(REAR_X + 0.55, AXLE_Y + 0.65, -1.78), shockBot, 0.24, darkMetalMat, 8);
+    addTubeBetween(frameGroup, shockTop, shockBot, 0.24, tubeMat, 10);
+    class ShockHelix extends THREE.Curve {
+      getPoint(t) {
+        const a = t * Math.PI * 2 * 7;
+        const p = new THREE.Vector3().lerpVectors(shockTop, shockBot, 0.14 + t * 0.72);
+        return new THREE.Vector3(p.x + Math.cos(a) * 0.48, p.y, p.z + Math.sin(a) * 0.48);
+      }
+    }
+    frameGroup.add(new THREE.Mesh(
+      new THREE.TubeGeometry(new ShockHelix(), 76, 0.11, 7, false),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.45, roughness: 0.4, transparent: true, opacity: 0.78 })
+    ));
+
+    const engCrankcase = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.15, 2.15, 3.2, 22).rotateX(Math.PI / 2),
+      engHintMat
+    );
+    engCrankcase.position.set(PRIMARY_X, BASE_Y, BIKE_Z + 0.15);
+    frameGroup.add(engCrankcase);
+
+    addTubeBetween(
+      frameGroup,
+      new THREE.Vector3(PRIMARY_X, BASE_Y, BIKE_Z + 1.4),
+      new THREE.Vector3(PRIMARY_X, BASE_Y, -1.3),
+      0.38, tubeMat, 12
+    );
+
+    const cylGroup = new THREE.Group();
+    cylGroup.position.set(PRIMARY_X - 3.2, BASE_Y + 0.55, BIKE_Z);
+    cylGroup.rotation.z = -0.15;
+    const cylBarrel = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.8, 3.0), engHintMat);
+    const cylEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(cylBarrel.geometry, 20),
+      new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.36 })
+    );
+    cylGroup.add(cylBarrel, cylEdges);
+    const headCap = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.2, 3.2), engHintMat);
+    headCap.position.x = -2.85;
+    cylGroup.add(headCap);
+    frameGroup.add(cylGroup);
+
+    const radHint = new THREE.Mesh(
+      new THREE.BoxGeometry(2.8, 3.2, 0.55),
+      new THREE.MeshStandardMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.20, depthWrite: false })
+    );
+    radHint.position.set(PRIMARY_X - 0.8, BASE_Y - 0.1, BIKE_Z - 2.15);
+    frameGroup.add(radHint);
+
+    const exPts = [
+      new THREE.Vector3(PRIMARY_X - 5.4, BASE_Y - 0.4, BIKE_Z),
+      new THREE.Vector3(PRIMARY_X - 4.2, -2.9, BIKE_Z - 1.3),
+      new THREE.Vector3(-0.2, -3.1, BIKE_Z - 2.15),
+      new THREE.Vector3(2.2, -2.6, BIKE_Z - 2.25)
+    ];
+    frameGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(exPts), 24, 0.28, 8, false), engHintMat));
+    addTubeBetween(
+      frameGroup,
+      new THREE.Vector3(2.2, -2.6, BIKE_Z - 2.25),
+      new THREE.Vector3(9.6, -0.35, BIKE_Z - 2.25),
+      0.86, darkMetalMat, 14
+    );
+  }
+  buildVarioFrame();
+
+  // ==================== CUTAWAY CVT HOUSING (REAR SHELL + GEARBOX BOSS) ====================
   const housingShape = new THREE.Shape();
   housingShape.absarc(PRIMARY_X, BASE_Y, 2.68, Math.PI * 0.5, Math.PI * 1.5, false);
   housingShape.lineTo(SECONDARY_X, BASE_Y - 2.86);
@@ -445,16 +900,29 @@ function initSimulator() {
   });
   housingGeo.translate(0, 0, -1.78);
   const housingMat = new THREE.MeshStandardMaterial({
-    color: 0x334155, transparent: true, opacity: 0.22,
+    color: 0x334155, transparent: true, opacity: 0.24,
     roughness: 0.35, metalness: 0.35, depthWrite: false, side: THREE.DoubleSide
   });
   scene.add(new THREE.Mesh(housingGeo, housingMat));
-
-  const housingEdges = new THREE.LineSegments(
+  scene.add(new THREE.LineSegments(
     new THREE.EdgesGeometry(housingGeo, 25),
-    new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.4 })
+    new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.45 })
+  ));
+
+  const axleBoss = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.95, 0.95, 0.45, 22).rotateX(Math.PI / 2),
+    housingMat
   );
-  scene.add(housingEdges);
+  axleBoss.position.set(REAR_X, AXLE_Y, -1.78);
+  scene.add(axleBoss);
+
+  // Matched to gearFinal bore radius (0.22) and exact span from gear (-1.75) to rear wheel hub (BIKE_Z)
+  const rearAxleShaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.22, Math.abs(-1.75 - BIKE_Z), 18).rotateX(Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: 0xca8a04, metalness: 0.75, roughness: 0.28 })
+  );
+  rearAxleShaft.position.set(REAR_X, AXLE_Y, (-1.75 + BIKE_Z) * 0.5);
+  scene.add(rearAxleShaft);
 
   // ==================== 1. PRIMARY SHEAVE (FRONT VARIATOR) ====================
   const primaryGroup = new THREE.Group();
@@ -463,29 +931,27 @@ function initSimulator() {
 
   const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.22 });
 
-  // Crankshaft & stepped boss sleeve
-  primaryGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 2.75, 24).rotateX(Math.PI / 2), steelMat));
-  const bossSleeve = new THREE.Mesh(new THREE.CylinderGeometry(R_IN - 0.01, R_IN - 0.01, 1.05, 28).rotateX(Math.PI / 2),
+  primaryGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 2.85, 22).rotateX(Math.PI / 2), steelMat));
+  const bossSleeve = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.47, 0.47, 1.12, 26).rotateX(Math.PI / 2),
     new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.78, roughness: 0.28 })
   );
-  bossSleeve.position.z = -0.10;
+  bossSleeve.position.z = -0.14;
   primaryGroup.add(bossSleeve);
 
-  // Fixed Drive Face (Kipas Pulley) on +Z side
   const pFixed = createSheaveFace(R_OUT, R_IN, K_SLOPE, 1, 0x38bdf8, 0.6);
   pFixed.position.z = Z_INNER_BASE;
   primaryGroup.add(pFixed);
 
-  // Tapered cooling fins seated directly onto pFixed back slope
   const finShape = new THREE.Shape();
-  finShape.moveTo(0.72, SHEAVE_THICK + K_SLOPE * (0.72 - R_IN) - 0.02);
+  finShape.moveTo(0.62, SHEAVE_THICK + K_SLOPE * (0.62 - R_IN) - 0.02);
   finShape.lineTo(1.96, SHEAVE_THICK + K_SLOPE * (1.96 - R_IN) - 0.02);
   finShape.lineTo(1.96, SHEAVE_THICK + K_SLOPE * (1.96 - R_IN) + 0.14);
-  finShape.lineTo(0.72, SHEAVE_THICK + K_SLOPE * (0.72 - R_IN) + 0.14);
+  finShape.lineTo(0.62, SHEAVE_THICK + K_SLOPE * (0.62 - R_IN) + 0.14);
   finShape.closePath();
   const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.07, bevelEnabled: false });
   finGeo.translate(0, 0, -0.035);
-  finGeo.rotateX(-Math.PI / 2); // now radial along +X, height along +Z
+  finGeo.rotateX(-Math.PI / 2);
   const finMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, metalness: 0.6, roughness: 0.3 });
   for (let i = 0; i < 12; i++) {
     const f = new THREE.Mesh(finGeo, finMat);
@@ -494,46 +960,42 @@ function initSimulator() {
   }
   addTrackingStripes(pFixed, 1, 3, 0xe0f2fe);
 
-  // Movable Drive Face (Rumah Roller) on -Z side, slides toward +Z
   const pMovable = new THREE.Group();
-  const pMovableCone = createSheaveFace(R_OUT, R_IN, K_SLOPE, -1, 0x0284c7, 0.56);
-  pMovable.add(pMovableCone);
-  const pMovHub = new THREE.Mesh(new THREE.CylinderGeometry(R_IN + 0.01, R_IN + 0.01, 0.55, 24).rotateX(Math.PI / 2),
+  pMovable.add(createSheaveFace(R_OUT, R_IN, K_SLOPE, -1, 0x0284c7, 0.56));
+  const pMovHub = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.51, 0.51, 0.52, 24).rotateX(Math.PI / 2),
     new THREE.MeshStandardMaterial({ color: 0x0369a1, metalness: 0.6, roughness: 0.3 })
   );
-  pMovHub.position.z = -0.25;
+  pMovHub.position.z = -0.24;
   pMovable.add(pMovHub);
   pMovable.position.z = -Z_INNER_BASE;
   primaryGroup.add(pMovable);
 
-  // Sloped Ramp Plate (Tutup Rumah Roller) - semi-transparent so rollers clearly show
   const rampPts = [
-    new THREE.Vector2(0.55, -0.92),
-    new THREE.Vector2(1.92, -0.50),
-    new THREE.Vector2(1.92, -0.58),
-    new THREE.Vector2(0.55, -1.00),
-    new THREE.Vector2(0.55, -0.92)
+    new THREE.Vector2(0.52, -0.92),
+    new THREE.Vector2(1.94, -0.48),
+    new THREE.Vector2(1.94, -0.56),
+    new THREE.Vector2(0.52, -1.00),
+    new THREE.Vector2(0.52, -0.92)
   ];
   const rampGeo = new THREE.LatheGeometry(rampPts, 36);
   rampGeo.rotateX(Math.PI / 2);
-  const rampPlate = new THREE.Mesh(
+  primaryGroup.add(new THREE.Mesh(
     rampGeo,
     new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65, roughness: 0.35, transparent: true, opacity: 0.32, side: THREE.DoubleSide })
-  );
-  primaryGroup.add(rampPlate);
+  ));
 
-  // 6 Centrifugal Roller Weights rotating with primaryGroup
   const rollerHolder = new THREE.Group();
   primaryGroup.add(rollerHolder);
   const rollers = [];
-  const rollerGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.36, 20).rotateX(Math.PI / 2);
+  const rollerGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.35, 20).rotateX(Math.PI / 2);
   for (let i = 0; i < 6; i++) {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.38, roughness: 0.35 });
-    const rMesh = new THREE.Mesh(rollerGeo, mat);
+    const rMesh = new THREE.Mesh(rollerGeo, new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.38, roughness: 0.35 }));
     const angle = (i / 6) * Math.PI * 2;
+    rMesh.rotation.z = angle - Math.PI / 2;
     rMesh.userData = { angle };
     const flatSpot = new THREE.Mesh(
-      new THREE.BoxGeometry(0.26, 0.08, 0.37),
+      new THREE.BoxGeometry(0.26, 0.08, 0.36),
       new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
     );
     flatSpot.position.y = 0.19;
@@ -558,8 +1020,10 @@ function initSimulator() {
   beltSegGeo.translate(0, 0, -0.11);
   beltSegGeo.rotateY(Math.PI / 2);
 
-  const beltCogGeo = new THREE.BoxGeometry(0.12, 0.09, BELT_BOT_W - 0.04);
-  const beltMat = new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.85, metalness: 0.1 });
+  const beltCogGeo = new THREE.BoxGeometry(0.12, 0.08, BELT_BOT_W - 0.06);
+  const beltMat = new THREE.MeshStandardMaterial({
+    color: 0x262b33, roughness: 0.88, metalness: 0.10, emissive: 0x000000, emissiveIntensity: 0
+  });
   const beltMarkerMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
   const beltGroup = new THREE.Group();
   scene.add(beltGroup);
@@ -569,50 +1033,44 @@ function initSimulator() {
     const isMarker = (i === 0 || i === BELT_SEG_COUNT / 2);
     const body = new THREE.Mesh(beltSegGeo, isMarker ? beltMarkerMat : beltMat);
     const cog = new THREE.Mesh(beltCogGeo, isMarker ? beltMarkerMat : beltMat);
-    cog.position.y = -BELT_HALF_H - 0.04;
+    cog.position.y = -BELT_HALF_H - 0.038;
     seg.add(body, cog);
     beltGroup.add(seg);
     beltSegments.push(seg);
   }
 
-  // ==================== 3. SECONDARY SHEAVE, SPRING & CLUTCH ====================
+  // ==================== 3. SECONDARY SHEAVE, TORQUE SPRING & CLUTCH ====================
   const secondaryGroup = new THREE.Group();
   secondaryGroup.position.set(SECONDARY_X, BASE_Y, 0);
   scene.add(secondaryGroup);
 
-  // Main transmission input shaft (connects Clutch Bell front hub directly to Yellow Reduction Gear!)
   const secShaft = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.24, 0.24, 3.85, 20).rotateX(Math.PI / 2),
+    new THREE.CylinderGeometry(0.22, 0.22, 3.85, 20).rotateX(Math.PI / 2),
     new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.72, roughness: 0.25 })
   );
   secShaft.position.z = 0.05;
   secondaryGroup.add(secShaft);
 
-  // Driven pulley rotating assembly (free-spins on bearing independent of clutch bell)
   const drivenRot = new THREE.Group();
   secondaryGroup.add(drivenRot);
 
-  // Fixed driven face (-Z side)
   const sFixed = createSheaveFace(R_OUT, R_IN, K_SLOPE, -1, 0xa78bfa, 0.6);
-  sFixed.position.z = -Z_INNER_BASE + D_MAX / 2; // -0.0178
+  sFixed.position.z = -Z_INNER_BASE + D_MAX / 2;
   addTrackingStripes(sFixed, -1, 3, 0xf3e8ff);
   drivenRot.add(sFixed);
 
-  // Movable driven face (+Z side, slides +Z as belt drops inward)
   const sMovable = createSheaveFace(R_OUT, R_IN, K_SLOPE, 1, 0x7c3aed, 0.56);
-  sMovable.position.z = Z_INNER_BASE - D_MAX / 2; // +0.0178
+  sMovable.position.z = Z_INNER_BASE - D_MAX / 2;
   addTrackingStripes(sMovable, 1, 3, 0xddd6fe);
   drivenRot.add(sMovable);
 
-  // Torque Cam Collar inside spring
   const camCollar = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.50, 0.50, 1.38, 24).rotateX(Math.PI / 2),
+    new THREE.CylinderGeometry(0.45, 0.45, 1.38, 22).rotateX(Math.PI / 2),
     new THREE.MeshStandardMaterial({ color: 0xc4b5fd, metalness: 0.68, roughness: 0.3 })
   );
   camCollar.position.z = 0.85;
   drivenRot.add(camCollar);
 
-  // Fixed spring seat on clutch carrier rear face (z = +1.55)
   const CLUTCH_Z = 1.62;
   const SPRING_ANCHOR_Z = CLUTCH_Z - 0.07; // 1.55
   function createSpringGeometry(radius, height, turns) {
@@ -622,14 +1080,15 @@ function initSimulator() {
         return new THREE.Vector3(Math.cos(a) * radius, Math.sin(a) * radius, -t * height);
       }
     }
-    return new THREE.TubeGeometry(new HelixCurve(), 90, 0.075, 8, false);
+    return new THREE.TubeGeometry(new HelixCurve(), 84, 0.075, 8, false);
   }
-  const springMat = new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.55, roughness: 0.35 });
+  const springMat = new THREE.MeshStandardMaterial({
+    color: 0xef4444, metalness: 0.55, roughness: 0.35, emissive: 0x000000, emissiveIntensity: 0
+  });
   const springMesh = new THREE.Mesh(createSpringGeometry(0.76, 1.0, 5.5), springMat);
   springMesh.position.z = SPRING_ANCHOR_Z;
   drivenRot.add(springMesh);
 
-  // 3-Shoe Centrifugal Clutch (Kampas Ganda)
   const clutchCarrier = new THREE.Group();
   clutchCarrier.position.z = CLUTCH_Z;
   drivenRot.add(clutchCarrier);
@@ -655,21 +1114,24 @@ function initSimulator() {
     clutchShoes.push(pivot);
   }
 
-  // Clutch Bell (Mangkok Kopling) - splined to yellow transmission shaft
   const bellRot = new THREE.Group();
   bellRot.position.z = CLUTCH_Z;
   secondaryGroup.add(bellRot);
 
   const bellMat = new THREE.MeshStandardMaterial({
     color: 0x94a3b8, metalness: 0.85, roughness: 0.22,
-    transparent: true, opacity: 0.38, side: THREE.DoubleSide
+    transparent: true, opacity: 0.38, side: THREE.DoubleSide,
+    emissive: 0x000000, emissiveIntensity: 0
   });
+  const bellBaseColor = new THREE.Color(0x94a3b8);
+  const bellAmberColor = new THREE.Color(0xd97706);
+  const bellBlueColor = new THREE.Color(0x4f46e5);
+
   bellRot.add(new THREE.Mesh(new THREE.CylinderGeometry(1.34, 1.34, 0.62, 36, 1, true).rotateX(Math.PI / 2), bellMat));
-  const bellFace = new THREE.Mesh(new THREE.RingGeometry(0.24, 1.34, 36), bellMat);
+  const bellFace = new THREE.Mesh(new THREE.RingGeometry(0.22, 1.34, 36), bellMat);
   bellFace.position.z = 0.31;
   bellRot.add(bellFace);
 
-  // Bell rotation marker & spline hub
   const bellHub = new THREE.Mesh(
     new THREE.CylinderGeometry(0.32, 0.32, 0.22, 16).rotateX(Math.PI / 2),
     new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.78, roughness: 0.25 })
@@ -684,9 +1146,9 @@ function initSimulator() {
   bellMarker.position.set(0, 0.80, 0.33);
   bellRot.add(bellMarker);
 
-  // ==================== 4. FINAL REDUCTION GEARS & REAR WHEEL ====================
+  // ==================== 4. FINAL REDUCTION GEARS & REAR 14" WHEEL ====================
   const gearGroup = new THREE.Group();
-  gearGroup.position.set(SECONDARY_X + 1.15, BASE_Y - 1.35, -1.75);
+  gearGroup.position.set(REAR_X, AXLE_Y, -1.75);
   scene.add(gearGroup);
 
   function createGear(pitchR, teeth, thickness, color) {
@@ -697,7 +1159,7 @@ function initSimulator() {
     const shape = new THREE.Shape();
     const pitchA = (Math.PI * 2) / teeth;
     for (let i = 0; i < teeth; i++) {
-      const c = i * pitchA; // symmetric tooth centered at angle c
+      const c = i * pitchA;
       const a0 = c - pitchA * 0.30;
       const a1 = c - pitchA * 0.14;
       const a2 = c + pitchA * 0.14;
@@ -710,7 +1172,7 @@ function initSimulator() {
     }
     shape.closePath();
     const hole = new THREE.Path();
-    hole.absarc(0, 0, 0.24, 0, Math.PI * 2, true);
+    hole.absarc(0, 0, 0.22, 0, Math.PI * 2, true);
     shape.holes.push(hole);
     const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
     geo.translate(0, 0, -thickness / 2);
@@ -724,39 +1186,62 @@ function initSimulator() {
   const gearFinal = createGear(1.13, 28, 0.34, 0xca8a04);
   gearGroup.add(gearFinal);
 
-  // Align tooth mesh phase precisely along the center-to-center line
   const gearLineAngle = Math.atan2(-1.35, 1.15);
-  const gearFinalBaseAngle = (gearLineAngle + Math.PI) + gearLineAngle * (16 / 28) - Math.PI / 28;
+  const gearInputBaseAngle = gearLineAngle;
+  const gearFinalBaseAngle = (gearLineAngle + Math.PI) + Math.PI / 28;
 
-  const rearWheel = new THREE.Group();
-  rearWheel.position.set(0, 0, -0.82);
-  rearWheel.add(
-    new THREE.Mesh(
-      new THREE.TorusGeometry(2.05, 0.48, 16, 40),
-      new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.9, transparent: true, opacity: 0.52 })
-    ),
-    new THREE.Mesh(
-      new THREE.CylinderGeometry(1.55, 1.55, 0.32, 24).rotateX(Math.PI / 2),
-      new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.35, wireframe: true })
-    )
-  );
-  // Spoke marker on wheel so students easily see it start & stop
-  const wheelSpoke = new THREE.Mesh(
-    new THREE.BoxGeometry(0.16, 3.0, 0.10),
-    new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.65 })
-  );
-  rearWheel.add(wheelSpoke);
+  const rearWheel = createVarioWheel(false);
+  rearWheel.position.set(0, 0, BIKE_Z - (-1.75));
   gearFinal.add(rearWheel);
+
+  // ==================== 5. LIGHTWEIGHT CVT DUST PARTICLES (1 DRAW CALL) ====================
+  function makeDustTexture() {
+    const c = document.createElement('canvas');
+    c.width = 16; c.height = 16;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(8, 8, 1, 8, 8, 8);
+    g.addColorStop(0, 'rgba(203, 213, 225, 1)');
+    g.addColorStop(0.55, 'rgba(148, 163, 184, 0.45)');
+    g.addColorStop(1, 'rgba(100, 116, 139, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 16, 16);
+    return new THREE.CanvasTexture(c);
+  }
+
+  const DUST_COUNT = 38;
+  const dustPos = new Float32Array(DUST_COUNT * 3);
+  const dustSeeds = [];
+  for (let i = 0; i < DUST_COUNT; i++) {
+    const zone = i < 20 ? 'clutch' : 'belt';
+    dustSeeds.push({
+      zone,
+      ang: Math.random() * Math.PI * 2,
+      rad: zone === 'clutch' ? 1.15 + Math.random() * 1.15 : 0.6 + Math.random() * 1.4,
+      z: zone === 'clutch' ? 0.65 + Math.random() * 1.35 : -0.7 + Math.random() * 1.3,
+      spd: 0.7 + Math.random() * 1.4,
+      u: Math.random()
+    });
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPosAttr = new THREE.BufferAttribute(dustPos, 3);
+  dustGeo.setAttribute('position', dustPosAttr);
+  const dustMat = new THREE.PointsMaterial({
+    map: makeDustTexture(), color: 0x9ca3af, size: 0.34,
+    transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: true
+  });
+  const dustPoints = new THREE.Points(dustGeo, dustMat);
+  dustPoints.visible = false;
+  scene.add(dustPoints);
 
   // ==================== STAGGERED 3D LABELS ====================
   const labelDefs = [
-    { name: 'Primary Sheave', sub: 'Pulley Depan & Kipas', pos: new THREE.Vector3(PRIMARY_X - 0.1, BASE_Y + 2.75, 0.45) },
-    { name: 'Roller Weights', sub: 'Roller Sentrifugal', pos: new THREE.Vector3(PRIMARY_X - 0.9, BASE_Y - 2.35, -0.75) },
-    { name: 'Cogged V-Belt', sub: 'Vanbelt Trapesium', pos: new THREE.Vector3(0, BASE_Y + 1.95, 0.15) },
+    { name: 'Primary Sheave', sub: 'Pulley Depan & Kipas', pos: new THREE.Vector3(PRIMARY_X - 0.15, BASE_Y + 2.75, 0.45) },
+    { name: 'Roller Weights', sub: 'Roller Sentrifugal', pos: new THREE.Vector3(PRIMARY_X - 0.95, BASE_Y - 2.38, -0.75) },
+    { name: 'Cogged V-Belt', sub: 'Vanbelt Trapesium', pos: new THREE.Vector3(0, BASE_Y + 2.02, 0.15) },
     { name: 'Secondary Sheave', sub: 'Pulley Belakang', pos: new THREE.Vector3(SECONDARY_X - 0.25, BASE_Y + 2.75, -0.15) },
-    { name: 'Torque Spring', sub: 'Per CVT', pos: new THREE.Vector3(SECONDARY_X - 1.15, BASE_Y - 2.0, 1.0) },
+    { name: 'Torque Spring', sub: 'Per CVT', pos: new THREE.Vector3(SECONDARY_X - 1.25, BASE_Y - 2.05, 1.0) },
     { name: 'Clutch & Bell', sub: 'Kampas Ganda & Mangkok', pos: new THREE.Vector3(SECONDARY_X + 1.55, BASE_Y + 1.55, 1.8) },
-    { name: 'Reduction Gears', sub: 'Gigi Rasio & Roda', pos: new THREE.Vector3(SECONDARY_X + 1.35, BASE_Y - 2.65, -1.75) }
+    { name: 'Reduction Gears', sub: 'Gigi Rasio & Roda', pos: new THREE.Vector3(REAR_X + 0.45, AXLE_Y - 1.55, -1.75) }
   ];
   const labelsLayer = document.getElementById('labels-layer');
   const labelEls = labelDefs.map(d => {
@@ -766,15 +1251,25 @@ function initSimulator() {
     labelsLayer.appendChild(el);
     return { el, pos: d.pos };
   });
-  let showLabels = true;
+  let showLabels = false;
+  let showFrame = true;
 
-  // ==================== UI CONTROLS ====================
+  // ==================== UI CONTROLS & COUPLED WEAR STATE ====================
   const rpmSlider = document.getElementById('rpm-slider');
+  const loadSlider = document.getElementById('load-slider');
   const speedSlider = document.getElementById('speed-slider');
   const wRollerEl = document.getElementById('w-roller');
   const wBeltEl = document.getElementById('w-belt');
   const wClutchEl = document.getElementById('w-clutch');
   const wSpringEl = document.getElementById('w-spring');
+
+  let wearRoller = 0, wearBelt = 0, wearClutch = 0, wearSpring = 0;
+  let lastDispWear = { r: -1, b: -1, c: -1, s: -1 };
+  let draggingEl = null;
+
+  let cvtTemp = 42, bellTemp = 42, beltTemp = 42, odomKm = 0;
+  let autoWearOn = false;
+  let wearScale = 20;
 
   const asideEl = document.querySelector('aside');
   const btnPanel = document.getElementById('btn-panel');
@@ -789,37 +1284,60 @@ function initSimulator() {
     isPlaying = !isPlaying;
     e.target.textContent = isPlaying ? 'Pause' : 'Play';
     e.target.classList.toggle('active', isPlaying);
+    updateSimulation(0.016, performance.now(), true);
   });
 
   document.getElementById('btn-step').addEventListener('click', () => {
     let next = Number(rpmSlider.value) + 500;
     if (next > 9500) next = 1500;
     rpmSlider.value = next;
-    syncPhaseButtons(next);
-    updateSliderText();
-    updateSimulation(0.016);
+    updateControlTexts();
+    updateSimulation(0.016, performance.now(), true);
   });
 
   document.getElementById('btn-reset').addEventListener('click', () => {
+    wearRoller = wearBelt = wearClutch = wearSpring = 0;
     wRollerEl.value = wBeltEl.value = wClutchEl.value = wSpringEl.value = 0;
-    updateSliderText();
-    updateSimulation(0.016);
+    lastDispWear = { r: 0, b: 0, c: 0, s: 0 };
+    cvtTemp = bellTemp = beltTemp = 42;
+    odomKm = 0;
+    updateControlTexts();
+    syncWearDisplay();
+    updateSimulation(0.016, performance.now(), true);
+  });
+
+  const btnAutoWear = document.getElementById('btn-autowear');
+  const wearSpeedGroup = document.getElementById('wear-speed-group');
+  btnAutoWear.addEventListener('click', () => {
+    autoWearOn = !autoWearOn;
+    btnAutoWear.textContent = autoWearOn ? 'Auto-Wear: ON' : 'Auto-Wear: OFF';
+    btnAutoWear.classList.toggle('active-warn', autoWearOn);
+    wearSpeedGroup.classList.toggle('dim', !autoWearOn);
+    updateSimulation(0.016, performance.now(), true);
+  });
+
+  document.querySelectorAll('.wear-speed').forEach(btn => {
+    btn.addEventListener('click', () => {
+      wearScale = Number(btn.dataset.scale);
+      document.querySelectorAll('.wear-speed').forEach(b => b.classList.toggle('active', b === btn));
+      updateSimulation(0.016, performance.now(), true);
+    });
   });
 
   document.querySelectorAll('.phase-jump').forEach(btn => {
     btn.addEventListener('click', () => {
       rpmSlider.value = btn.dataset.rpm;
-      syncPhaseButtons(Number(btn.dataset.rpm));
-      updateSliderText();
-      updateSimulation(0.016);
+      updateControlTexts();
+      updateSimulation(0.016, performance.now(), true);
     });
   });
 
-  function syncPhaseButtons(rpm) {
-    document.querySelectorAll('.phase-jump').forEach(b => {
-      b.classList.toggle('active', Number(b.dataset.rpm) === rpm);
-    });
-  }
+  document.getElementById('btn-frame').addEventListener('click', e => {
+    showFrame = !showFrame;
+    frameGroup.visible = showFrame;
+    e.target.textContent = showFrame ? 'Frame: ON' : 'Frame: OFF';
+    e.target.classList.toggle('active', showFrame);
+  });
 
   document.getElementById('btn-labels').addEventListener('click', e => {
     showLabels = !showLabels;
@@ -828,43 +1346,79 @@ function initSimulator() {
     labelsLayer.style.display = showLabels ? 'block' : 'none';
   });
 
-  function updateSliderText() {
+  function syncPhaseButtons(rpm) {
+    document.querySelectorAll('.phase-jump').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.rpm) === rpm);
+    });
+  }
+
+  function updateControlTexts() {
     const r = Number(rpmSlider.value);
     document.getElementById('rpm-val').textContent = r.toLocaleString();
+    document.getElementById('load-val').textContent = loadSlider.value + '%';
     document.getElementById('speed-val').textContent = Number(speedSlider.value).toFixed(2) + 'x';
-    document.getElementById('w-roller-val').textContent = wRollerEl.value + '%';
-    document.getElementById('w-belt-val').textContent = wBeltEl.value + '%';
-    document.getElementById('w-clutch-val').textContent = wClutchEl.value + '%';
-    document.getElementById('w-spring-val').textContent = wSpringEl.value + '%';
     syncPhaseButtons(r);
   }
-  [rpmSlider, speedSlider, wRollerEl, wBeltEl, wClutchEl, wSpringEl].forEach(el => {
-    el.addEventListener('input', updateSliderText);
+
+  const wRollerVal = document.getElementById('w-roller-val');
+  const wBeltVal = document.getElementById('w-belt-val');
+  const wClutchVal = document.getElementById('w-clutch-val');
+  const wSpringVal = document.getElementById('w-spring-val');
+
+  function syncWearDisplay() {
+    const r = Math.round(wearRoller);
+    const b = Math.round(wearBelt);
+    const c = Math.round(wearClutch);
+    const s = Math.round(wearSpring);
+    if (r !== lastDispWear.r) { lastDispWear.r = r; if (draggingEl !== wRollerEl) wRollerEl.value = r; wRollerVal.textContent = r + '%'; }
+    if (b !== lastDispWear.b) { lastDispWear.b = b; if (draggingEl !== wBeltEl) wBeltEl.value = b; wBeltVal.textContent = b + '%'; }
+    if (c !== lastDispWear.c) { lastDispWear.c = c; if (draggingEl !== wClutchEl) wClutchEl.value = c; wClutchVal.textContent = c + '%'; }
+    if (s !== lastDispWear.s) { lastDispWear.s = s; if (draggingEl !== wSpringEl) wSpringEl.value = s; wSpringVal.textContent = s + '%'; }
+  }
+
+  [rpmSlider, loadSlider, speedSlider].forEach(el => el.addEventListener('input', updateControlTexts));
+
+  [
+    { el: wRollerEl, set: v => { wearRoller = v; lastDispWear.r = Math.round(v); wRollerVal.textContent = Math.round(v) + '%'; } },
+    { el: wBeltEl,   set: v => { wearBelt = v;   lastDispWear.b = Math.round(v); wBeltVal.textContent   = Math.round(v) + '%'; } },
+    { el: wClutchEl, set: v => { wearClutch = v; lastDispWear.c = Math.round(v); wClutchVal.textContent = Math.round(v) + '%'; } },
+    { el: wSpringEl, set: v => { wearSpring = v; lastDispWear.s = Math.round(v); wSpringVal.textContent = Math.round(v) + '%'; } }
+  ].forEach(({ el, set }) => {
+    const clearDrag = () => { draggingEl = null; };
+    el.addEventListener('pointerdown', () => { draggingEl = el; });
+    el.addEventListener('pointerup', clearDrag);
+    el.addEventListener('pointercancel', clearDrag);
+    el.addEventListener('touchend', clearDrag);
+    el.addEventListener('touchcancel', clearDrag);
+    el.addEventListener('change', clearDrag);
+    el.addEventListener('input', () => set(Number(el.value)));
   });
+  window.addEventListener('pointerup', () => { draggingEl = null; });
+  window.addEventListener('pointercancel', () => { draggingEl = null; });
 
   const camPresets = {
-    overview:  { pos: new THREE.Vector3(1.2, 3.6, 12.6), target: new THREE.Vector3(0.6, 0.15, 0) },
+    overview:  { pos: new THREE.Vector3(1.2, 3.6, 12.8), target: new THREE.Vector3(0.6, 0.15, 0) },
     primary:   { pos: new THREE.Vector3(-4.6, 1.4, 5.4), target: new THREE.Vector3(PRIMARY_X, BASE_Y, -0.1) },
     belt:      { pos: new THREE.Vector3(0.0, 2.0, 7.6),  target: new THREE.Vector3(0, BASE_Y, 0.1) },
     secondary: { pos: new THREE.Vector3(5.8, 1.7, 5.8),  target: new THREE.Vector3(SECONDARY_X, BASE_Y, 0.7) }
   };
-  let camGoal = null;
   document.querySelectorAll('.cam-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      camGoal = camPresets[btn.dataset.cam];
+      camGoal = btn.dataset.cam === 'scooter' ? getScooterCam() : camPresets[btn.dataset.cam];
     });
   });
 
-  // ==================== V-BELT PATH UPDATE (EXACT AXIAL Z & CW SYNC) ====================
-  function updateBeltPath(r1, r2, phase, widthScale, beltZ) {
-    const sinT = Math.max(-0.9, Math.min(0.9, (r1 - r2) / CENTER_DIST));
+  // ==================== V-BELT PATH UPDATE (EXACT CONTINUITY + WEAR FLUTTER) ====================
+  function updateBeltPath(r1, r2, phase, widthScale, beltZ, flutterAmp, nowMs) {
+    const sinT = clamp((r1 - r2) / CENTER_DIST, -0.9, 0.9);
     const theta = Math.asin(sinT);
     const topLen = Math.sqrt(Math.max(0.01, CENTER_DIST * CENTER_DIST - (r1 - r2) * (r1 - r2)));
     const arc1Len = r1 * (Math.PI + 2 * theta);
     const arc2Len = r2 * (Math.PI - 2 * theta);
     const totalLen = topLen * 2 + arc1Len + arc2Len;
+    const hScale = Math.max(0.75, 1 - (1 - widthScale) * 0.5);
 
     for (let i = 0; i < BELT_SEG_COUNT; i++) {
       const s = ((i / BELT_SEG_COUNT) * totalLen + (phase % totalLen) + totalLen) % totalLen;
@@ -885,11 +1439,12 @@ function initSimulator() {
         const u = (s - topLen - arc2Len) / topLen;
         const ax = SECONDARY_X + r2 * Math.sin(theta), ay = BASE_Y - r2 * Math.cos(theta);
         const bx = PRIMARY_X + r1 * Math.sin(theta), by = BASE_Y - r1 * Math.cos(theta);
+        const flutter = flutterAmp * Math.sin(u * Math.PI) * Math.sin(nowMs * 0.045 + u * 8.0);
         x = ax + (bx - ax) * u;
-        y = ay + (by - ay) * u;
+        y = ay + (by - ay) * u + flutter;
         ang = Math.PI + theta;
       } else {
-        const a = (-Math.PI / 2 - theta) - (s - topLen * 2 - arc2Len) / r1;
+        const a = (-Math.PI / 2 + theta) - (s - topLen * 2 - arc2Len) / r1;
         x = PRIMARY_X + r1 * Math.cos(a);
         y = BASE_Y + r1 * Math.sin(a);
         ang = a - Math.PI / 2;
@@ -897,97 +1452,181 @@ function initSimulator() {
       const seg = beltSegments[i];
       seg.position.set(x, y, beltZ);
       seg.rotation.z = ang;
-      seg.scale.set(1, 1 - (1 - widthScale) * 0.55, widthScale);
+      seg.scale.set(1, hScale, widthScale);
     }
   }
 
-  // ==================== SIMULATION & DIAGNOSTICS ====================
+  // ==================== SIMULATION, HEAT & COUPLED PROGRESSIVE WEAR ====================
   let primaryAngle = 0, secondaryAngle = 0, bellAngle = 0, beltPhase = 0;
   let lastTime = performance.now();
+  let lastUiMs = 0;
+  let lastPillKey = '', lastFlowKey = '', lastDominoKey = '', lastSymKey = '', lastRateKey = '';
 
-  function updateSimulation(dt) {
+  const pillEl = document.getElementById('phase-pill');
+  const fnBeltEl = document.getElementById('fn-belt');
+  const fnClutchEl = document.getElementById('fn-clutch');
+  const fnWheelEl = document.getElementById('fn-wheel');
+  const mRatioEl = document.getElementById('m-ratio');
+  const mRatioNoteEl = document.getElementById('m-ratio-note');
+  const mSpeedEl = document.getElementById('m-speed');
+  const mRpmChainEl = document.getElementById('m-rpm-chain');
+  const mBslipEl = document.getElementById('m-bslip');
+  const mBeltTempEl = document.getElementById('m-belt-temp');
+  const mCslipEl = document.getElementById('m-cslip');
+  const mBellTempEl = document.getElementById('m-bell-temp');
+  const mCvtTempEl = document.getElementById('m-cvt-temp');
+  const mCvtNoteEl = document.getElementById('m-cvt-note');
+  const mOdomEl = document.getElementById('m-odom');
+  const mOdomNoteEl = document.getElementById('m-odom-note');
+  const dominoBoxEl = document.getElementById('domino-box');
+  const symBoxEl = document.getElementById('symptom-box');
+  const rRollerEl = document.getElementById('r-roller');
+  const rBeltEl = document.getElementById('r-belt');
+  const rClutchEl = document.getElementById('r-clutch');
+  const rSpringEl = document.getElementById('r-spring');
+
+  function setRateBadge(el, ratePerSec) {
+    if (!autoWearOn || !isPlaying || ratePerSec < 0.08) {
+      el.textContent = '';
+      el.className = 'rate-tag';
+    } else if (ratePerSec >= 1.1) {
+      el.textContent = '↑↑';
+      el.className = 'rate-tag rate-hot';
+    } else {
+      el.textContent = '↗';
+      el.className = 'rate-tag rate-warn';
+    }
+  }
+
+  function updateSimulation(dt, nowMs, forceUi = false) {
     const rpm = Number(rpmSlider.value);
+    const load = Number(loadSlider.value) / 100;
     const slowMo = Number(speedSlider.value);
-    const wRoller = Number(wRollerEl.value) / 100;
-    const wBelt = Number(wBeltEl.value) / 100;
-    const wClutch = Number(wClutchEl.value) / 100;
-    const wSpring = Number(wSpringEl.value) / 100;
 
-    // Normalized shift factor (0 at idle, 1 at high RPM)
-    const rawShift = Math.max(0, Math.min(1, (rpm - 2600) / 5600));
-    const effectiveShift = Math.max(0, Math.min(1,
-      rawShift * (1 - wRoller * 0.36) + wSpring * 0.14 * (1 - rawShift) * (rawShift > 0.05 ? 1 : 0)
-    ));
+    let wRoller = wearRoller / 100;
+    let wBelt = wearBelt / 100;
+    let wClutch = wearClutch / 100;
+    let wSpring = wearSpring / 100;
 
-    // Exact axial slide matching V-groove cones
+    const rawShift = clamp((rpm - 2600) / (5200 + load * 1100), 0, 1);
+    const effectiveShift = clamp(
+      rawShift * (1 - wRoller * 0.36) + wSpring * 0.16 * (1 - rawShift) * (rawShift > 0.05 ? 1 : 0),
+      0, 1
+    );
+
     const slideZ = effectiveShift * D_MAX;
     const beltZ = slideZ * 0.5;
-    const beltDrop = wBelt * 0.13;
+    const beltDrop = wBelt * 0.10;
     const r1 = R1_MIN + effectiveShift * (R1_MAX - R1_MIN) - beltDrop;
     const r2 = R1_MAX - effectiveShift * (R1_MAX - R1_MIN) - beltDrop;
-
-    // Realistic scooter ratio display (2.35 : 1 -> 0.85 : 1)
+    const widthScale = Math.max(0.84, 1.0 - (2 * K_SLOPE * beltDrop) / BELT_TOP_W);
     const displayRatio = Math.max(0.85, 2.35 - effectiveShift * 1.50 + wBelt * 0.12);
 
-    // Slip & engagement
-    const beltSlipPct = Math.min(60,
-      wBelt * (12 + (rpm / 9500) * 28) +
-      wSpring * (16 + (rpm / 9500) * 16)
+    const loadMul = 0.65 + load * 0.90;
+    const beltSlipPct = Math.min(68,
+      (wBelt * (12 + (rpm / 9500) * 28) + wSpring * (16 + (rpm / 9500) * 18)) * loadMul
     );
-    const engageRPM = 2200 + wClutch * 1400;
-    const clutchEngage = Math.max(0, Math.min(1, (rpm - engageRPM) / 900));
+
+    // Realistic Vario engagement rise with wear (0%=2,100 RPM, 80%=2,700 RPM, 100%=2,850 RPM)
+    const engageRPM = 2100 + wClutch * 750;
+    const clutchEngage = clamp((rpm - engageRPM) / 900, 0, 1);
     const clutchSlipPct = rpm > 2000 && clutchEngage > 0
-      ? Math.min(60, wClutch * (1 - Math.max(0, (rpm - 5000) / 4500) * 0.5) * 42 + (1 - clutchEngage) * 15)
+      ? Math.min(68, (wClutch * (1 - Math.max(0, (rpm - 5000) / 4500) * 0.45) * 44 + (1 - clutchEngage) * 15) * (0.72 + load * 0.58))
       : 0;
 
     const secRPMDisplay = (rpm / displayRatio) * (1 - beltSlipPct / 100);
     const wheelRPM = secRPMDisplay * clutchEngage * (1 - clutchSlipPct / 100) / 9.2;
     const speedKmh = Math.max(0, wheelRPM * 0.095);
 
-    const isGredek = wClutch > 0.2 && rpm >= engageRPM - 300 && rpm <= engageRPM + 1800;
-    const shudder = isGredek ? Math.sin(performance.now() * 0.065) * 0.055 * wClutch : 0;
+    // ==================== COUPLED THERMAL MODEL (ALWAYS ACTIVE) ====================
+    const cooling = 0.25 + 0.75 * (rpm / 9500);
+    const beltHeatPower = (beltSlipPct / 100) * (rpm / 4200) * (0.65 + load * 0.9) * 105 + wBelt * (rpm / 9500) * 18;
+    const clutchHeatPower = (clutchSlipPct / 100) * (rpm / 3000) * (0.6 + load * 1.1) * 135 * (clutchEngage > 0.05 ? 1 : 0);
+    const rollerHeatPower = wRoller * (rpm / 6200) * 26;
 
-    // Visually matched rotational speeds (clockwise from +Z)
+    const targetCvtTemp = 34 + load * 18 + (rpm / 9500) * 16 +
+      (beltHeatPower * 0.55 + clutchHeatPower * 0.48 + rollerHeatPower * 0.45) / (0.68 + cooling * 0.65);
+    const targetBellTemp = cvtTemp + clutchHeatPower * 1.05 + wClutch * 22 * clutchEngage * (rpm > 2000 ? 1 : 0);
+    const targetBeltTemp = cvtTemp + beltHeatPower * 0.92 + wSpring * 18 * (rpm / 6000) * load;
+
+    const thermLerp = Math.min(1, dt * 1.5);
+    cvtTemp = clamp(cvtTemp + (targetCvtTemp - cvtTemp) * thermLerp, 30, 190);
+    bellTemp = clamp(bellTemp + (targetBellTemp - bellTemp) * Math.min(1, dt * 2.0), 30, 290);
+    beltTemp = clamp(beltTemp + (targetBeltTemp - beltTemp) * Math.min(1, dt * 1.7), 30, 225);
+
+    // ==================== PROGRESSIVE DOMINO WEAR INTEGRATOR ====================
+    const baseRate = 0.0005 * (rpm / 4500) * (0.5 + load * 0.8);
+    const beltThermalFactor = Math.max(0, (beltTemp - 85) / 68);
+    const bellThermalFactor = Math.max(0, (bellTemp - 95) / 80);
+    const cvtThermalFactor = Math.max(0, (cvtTemp - 75) / 55);
+
+    const rollerDrag = wRoller * (rpm / 5500) * (0.6 + load * 0.6);
+    const beltWhip = wBelt * (rpm / 4500) * (0.5 + load * 0.7);
+    const clutchDust = wClutch * clutchEngage * (0.5 + load * 0.7);
+    const springSlip = wSpring * (rpm / 4500) * (0.5 + load * 0.9);
+
+    const dRoller = (baseRate * 1.0 + beltWhip * 0.024 + cvtThermalFactor * 0.010 + wRoller * (rpm / 5500) * 0.012 + springSlip * 0.006) * wearScale;
+    const dBelt   = (baseRate * 1.4 + beltThermalFactor * 0.026 + springSlip * 0.026 + rollerDrag * 0.016 + clutchDust * 0.009) * wearScale;
+    const dClutch = (baseRate * 1.1 + bellThermalFactor * 0.018 + (clutchSlipPct / 100) * 0.022 * (0.5 + load) + beltWhip * 0.014 + rollerDrag * 0.012 + springSlip * 0.010) * wearScale;
+    const dSpring = (baseRate * 0.8 + bellThermalFactor * 0.028 + cvtThermalFactor * 0.012 + rollerDrag * 0.006 + beltWhip * 0.008) * wearScale;
+
+    if (isPlaying && autoWearOn) {
+      wearRoller = clamp(wearRoller + dRoller * dt, 0, 100);
+      wearBelt   = clamp(wearBelt   + dBelt * dt,   0, 100);
+      wearClutch = clamp(wearClutch + dClutch * dt, 0, 100);
+      wearSpring = clamp(wearSpring + dSpring * dt, 0, 100);
+      odomKm += (speedKmh / 60) * (wearScale * 0.85) * dt;
+      syncWearDisplay();
+
+      wRoller = wearRoller / 100;
+      wBelt = wearBelt / 100;
+      wClutch = wearClutch / 100;
+      wSpring = wearSpring / 100;
+    }
+
+    // Only shudder once clutch shoes are actually kissing the bell
+    const isGredek = wClutch > 0.2 && clutchEngage > 0.02 && rpm <= engageRPM + 1800;
+    const shudder = isGredek ? Math.sin(nowMs * 0.065) * 0.065 * wClutch : 0;
+
     if (isPlaying) {
       const speedFactor = dt * slowMo * 0.0042;
       const visualSecFactor = (r1 / Math.max(0.5, r2)) * (1 - beltSlipPct / 100);
       primaryAngle += rpm * speedFactor;
       beltPhase += rpm * speedFactor * r1 * (1 - beltSlipPct / 135);
       secondaryAngle += rpm * speedFactor * visualSecFactor;
-      bellAngle += rpm * speedFactor * visualSecFactor * clutchEngage * (1 - clutchSlipPct / 100) + shudder;
+      bellAngle += rpm * speedFactor * visualSecFactor * clutchEngage * (1 - clutchSlipPct / 100);
     }
 
-    // Apply transforms
+    const bellVisualAngle = bellAngle + (isPlaying ? shudder : 0);
+
+    // 1. Primary sheave & rollers
     pFixed.rotation.z = -primaryAngle;
     pMovable.rotation.z = -primaryAngle;
     rollerHolder.rotation.z = -primaryAngle;
     pMovable.position.z = -Z_INNER_BASE + slideZ;
 
+    // 2. Secondary sheave & torque spring
     drivenRot.rotation.z = -secondaryAngle;
     sMovable.position.z = (Z_INNER_BASE - D_MAX / 2) + slideZ;
+    const movSeatZ = sMovable.position.z + SHEAVE_THICK + K_SLOPE * (0.76 - R_IN) + 0.015;
+    springMesh.scale.z = Math.max(0.35, SPRING_ANCHOR_Z - movSeatZ);
 
-    // Torque spring anchored at clutch rear face (1.55) compressing against sMovable seat
-    const movSeatZ = sMovable.position.z + SHEAVE_THICK + K_SLOPE * (0.76 - R_IN) + 0.02;
-    springMesh.scale.z = Math.max(0.32, (SPRING_ANCHOR_Z - movSeatZ) - wSpring * 0.08);
+    // 3. Clutch bell & reduction gears + rear wheel
+    bellRot.rotation.z = -bellVisualAngle;
+    gearInput.rotation.z = gearInputBaseAngle - bellVisualAngle;
+    gearFinal.rotation.z = gearFinalBaseAngle + bellVisualAngle * (16 / 28);
 
-    // Clutch bell & reduction gears
-    bellRot.rotation.z = -bellAngle;
-    gearInput.rotation.z = -bellAngle;
-    gearFinal.rotation.z = gearFinalBaseAngle + bellAngle * (16 / 28);
-
-    // Rollers moving outward along sloped ramp plate
     rollers.forEach(r => {
       const a = r.userData.angle;
-      const dist = 0.80 + effectiveShift * 0.76 * (1 - wRoller * 0.25);
-      const rampZ = -0.92 + ((dist - 0.55) / (1.92 - 0.55)) * 0.42;
+      const dist = 0.78 + effectiveShift * 0.78 * (1 - wRoller * 0.25);
+      const rampZ = -0.92 + ((dist - 0.52) / (1.94 - 0.52)) * 0.44;
       const movBackZ = pMovable.position.z - SHEAVE_THICK - K_SLOPE * (dist - R_IN);
       r.position.set(Math.cos(a) * dist, Math.sin(a) * dist, (rampZ + movBackZ) * 0.5);
-      r.scale.set(1 - wRoller * 0.12, 1 - wRoller * 0.26, 1);
+      r.scale.set(1, 1 - wRoller * 0.26, 1);
       r.material.color.setHex(wRoller > 0.4 ? 0xd97706 : 0xf59e0b);
       r.userData.flatSpot.visible = wRoller > 0.25;
     });
 
-    // Clutch shoes swinging out inside bell inner radius (1.34)
     clutchShoes.forEach(p => {
       const swing = clutchEngage * 0.27;
       const a = p.userData.baseAngle;
@@ -998,103 +1637,209 @@ function initSimulator() {
       else mat.color.setHex(0x22c55e);
     });
 
-    bellMat.color.setHex(isGredek ? 0xf59e0b : (wClutch > 0.45 ? 0x60a5fa : 0x94a3b8));
+    // Visual heat-bluing on clutch bell (silver -> bronze amber -> blued gosong!)
+    const bellDisplayTemp = Math.max(bellTemp, 85 + wClutch * 120);
+    if (bellDisplayTemp < 145) {
+      bellMat.color.lerpColors(bellBaseColor, bellAmberColor, clamp((bellDisplayTemp - 95) / 50, 0, 1));
+    } else {
+      bellMat.color.lerpColors(bellAmberColor, bellBlueColor, clamp((bellDisplayTemp - 145) / 55, 0, 1));
+    }
+    bellMat.opacity = clamp(0.38 + (bellDisplayTemp - 95) / 500, 0.38, 0.56);
+    if (clutchSlipPct >= 10 && clutchEngage > 0.1 && rpm > 2000) {
+      bellMat.emissive.setHex(0xea580c);
+      bellMat.emissiveIntensity = clamp((bellTemp - 95) / 170, 0.08, 0.48);
+    } else {
+      bellMat.emissiveIntensity = 0;
+    }
+
+    // Torque spring visual heat fatigue
     springMat.color.setHex(wSpring > 0.45 ? 0x7f1d1d : 0xef4444);
+    if (bellTemp > 165) {
+      springMat.emissive.setHex(0x9a3412);
+      springMat.emissiveIntensity = clamp((bellTemp - 165) / 160, 0, 0.38);
+    } else {
+      springMat.emissiveIntensity = 0;
+    }
 
-    // Belt glazing & narrowing
+    // V-belt glazing & hot slip glow + slack-side whip
     beltMat.color.setRGB(0.15 + wBelt * 0.28, 0.17 + wBelt * 0.28, 0.20 + wBelt * 0.25);
-    beltMat.roughness = 0.88 - wBelt * 0.56;
-    updateBeltPath(r1, r2, beltPhase, 1.0 - wBelt * 0.22, beltZ);
-
-    // ==================== HEADER PHASE PILL & POWER FLOW ====================
-    const pill = document.getElementById('phase-pill');
-    if (rpm < engageRPM) {
-      pill.textContent = '1. IDLE / LANGSAM • Kopling Lepas (Roda Diam)';
-      pill.style.color = '#7dd3fc';
-      pill.style.borderColor = 'rgba(56,189,248,0.45)';
-    } else if (isGredek) {
-      pill.textContent = '2. TAKEOFF / GREDEK • Kopling Selip & Bergetar!';
-      pill.style.color = '#f87171';
-      pill.style.borderColor = 'rgba(239,68,68,0.6)';
-    } else if (rpm < 3400) {
-      pill.textContent = '2. TAKEOFF / MULAI JALAN • Rasio Berat (Torsi)';
-      pill.style.color = '#4ade80';
-      pill.style.borderColor = 'rgba(34,197,94,0.5)';
-    } else if (effectiveShift < 0.85) {
-      pill.textContent = '3. AKSELERASI / SHIFTING • Belt Naik di Pulley Depan';
-      pill.style.color = '#fbbf24';
-      pill.style.borderColor = 'rgba(245,158,11,0.55)';
+    beltMat.roughness = 0.88 - wBelt * 0.60;
+    beltMat.metalness = 0.10 + wBelt * 0.25;
+    if (beltTemp > 120 && beltSlipPct > 12) {
+      beltMat.emissive.setHex(0x9a3412);
+      beltMat.emissiveIntensity = clamp((beltTemp - 120) / 120, 0, 0.45);
     } else {
-      pill.textContent = '4. TOP SPEED / OVERDRIVE • Rasio Ringan Maksimal';
-      pill.style.color = '#c4b5fd';
-      pill.style.borderColor = 'rgba(167,139,250,0.6)';
+      beltMat.emissiveIntensity = 0;
     }
 
-    const fnBelt = document.getElementById('fn-belt');
-    const fnClutch = document.getElementById('fn-clutch');
-    const fnWheel = document.getElementById('fn-wheel');
-    fnBelt.className = 'flow-node ' + (beltSlipPct >= 15 ? 'slip' : 'on');
-    fnBelt.textContent = beltSlipPct >= 15 ? 'V-Belt (Selip)' : 'V-Belt';
+    const flutterAmp = isPlaying ? Math.max(0, (wBelt * 0.032 + wSpring * 0.030) * (rpm / 7500) * (0.7 + load * 0.5)) : 0;
+    updateBeltPath(r1, r2, beltPhase, widthScale, beltZ, flutterAmp, nowMs);
 
-    if (clutchEngage < 0.1) {
-      fnClutch.className = 'flow-node';
-      fnClutch.textContent = 'Kopling: Lepas';
-      fnWheel.className = 'flow-node';
-    } else if (isGredek || clutchSlipPct >= 18) {
-      fnClutch.className = 'flow-node bad';
-      fnClutch.textContent = isGredek ? 'Kopling: Gredek' : 'Kopling: Selip';
-      fnWheel.className = 'flow-node slip';
+    // Lightweight CVT dust cloud orbiting inside housing as clutch/belt wear increases
+    const dustLevel = clamp(wBelt * 0.6 + wClutch * 0.75 + (beltSlipPct + clutchSlipPct) / 160 - 0.12, 0, 1);
+    if (dustLevel > 0.03) {
+      dustPoints.visible = true;
+      dustMat.opacity = dustLevel * 0.62;
+      const arr = dustPosAttr.array;
+      for (let i = 0; i < DUST_COUNT; i++) {
+        const s = dustSeeds[i];
+        if (isPlaying) {
+          s.ang += dt * s.spd * (0.6 + (rpm / 4500)) * (s.zone === 'clutch' ? 1.3 : 1.0);
+          s.u = (s.u + dt * 0.28 * s.spd) % 1;
+        }
+        if (s.zone === 'clutch') {
+          arr[i * 3]     = SECONDARY_X + Math.cos(s.ang) * s.rad;
+          arr[i * 3 + 1] = BASE_Y + Math.sin(s.ang) * s.rad;
+          arr[i * 3 + 2] = s.z;
+        } else {
+          arr[i * 3]     = PRIMARY_X + s.u * CENTER_DIST + Math.sin(s.ang) * 0.35;
+          arr[i * 3 + 1] = BASE_Y + Math.cos(s.ang) * s.rad * 0.75;
+          arr[i * 3 + 2] = s.z;
+        }
+      }
+      dustPosAttr.needsUpdate = true;
     } else {
-      fnClutch.className = 'flow-node on';
-      fnClutch.textContent = 'Kopling: Menempel';
-      fnWheel.className = 'flow-node wheel-on';
+      dustPoints.visible = false;
     }
 
-    // Diagnostics Readout
-    document.getElementById('m-ratio').textContent = `${displayRatio.toFixed(2)} : 1`;
-    document.getElementById('m-ratio-note').textContent = displayRatio > 1.7 ? 'Berat / Torsi Awal' : (displayRatio > 1.15 ? 'Menengah / Akselerasi' : 'Overdrive / Top Speed');
-    document.getElementById('m-speed').textContent = `${Math.round(speedKmh)} km/h`;
-    document.getElementById('m-rpm-chain').textContent = `Sec: ${Math.round(secRPMDisplay)} RPM`;
-    document.getElementById('m-bslip').textContent = `${Math.round(beltSlipPct)}%`;
-    document.getElementById('m-cslip').textContent = `${Math.round(clutchSlipPct)}%`;
+    // ==================== CACHED UI & DIAGNOSTICS UPDATES ====================
+    const pillState = rpm < engageRPM ? 'idle' : (isGredek ? 'gredek' : (rpm < 3400 ? 'takeoff' : (effectiveShift < 0.85 ? 'accel' : 'top')));
+    if (pillState !== lastPillKey) {
+      lastPillKey = pillState;
+      if (pillState === 'idle') {
+        pillEl.textContent = '1. IDLE / LANGSAM • Kopling Lepas (Roda Diam)';
+        pillEl.style.color = '#7dd3fc'; pillEl.style.borderColor = 'rgba(56,189,248,0.45)';
+      } else if (pillState === 'gredek') {
+        pillEl.textContent = '2. TAKEOFF / GREDEK • Kopling Selip & Bergetar!';
+        pillEl.style.color = '#f87171'; pillEl.style.borderColor = 'rgba(239,68,68,0.6)';
+      } else if (pillState === 'takeoff') {
+        pillEl.textContent = '2. TAKEOFF / MULAI JALAN • Rasio Berat (Torsi)';
+        pillEl.style.color = '#4ade80'; pillEl.style.borderColor = 'rgba(34,197,94,0.5)';
+      } else if (pillState === 'accel') {
+        pillEl.textContent = '3. AKSELERASI / SHIFTING • Belt Naik di Pulley Depan';
+        pillEl.style.color = '#fbbf24'; pillEl.style.borderColor = 'rgba(245,158,11,0.55)';
+      } else {
+        pillEl.textContent = '4. TOP SPEED / OVERDRIVE • Rasio Ringan Maksimal';
+        pillEl.style.color = '#c4b5fd'; pillEl.style.borderColor = 'rgba(167,139,250,0.6)';
+      }
+    }
 
-    const syms = [];
-    if (wRoller < 0.2 && wBelt < 0.2 && wClutch < 0.2 && wSpring < 0.2) {
-      syms.push({ cls: 'b-ok', tag: 'OK', text: 'Optimal CVT condition (Kondisi prima & responsif).' });
+    const beltFlag = beltSlipPct >= 15 ? 's' : 'o';
+    const clutchFlag = clutchEngage < 0.02 ? 'd' : (isGredek ? 'g' : (clutchSlipPct >= 18 ? 'x' : 'e'));
+    const flowKey = beltFlag + clutchFlag;
+    if (flowKey !== lastFlowKey) {
+      lastFlowKey = flowKey;
+      fnBeltEl.className = 'flow-node ' + (beltFlag === 's' ? 'slip' : 'on');
+      fnBeltEl.textContent = beltFlag === 's' ? 'V-Belt (Selip)' : 'V-Belt';
+      if (clutchFlag === 'd') {
+        fnClutchEl.className = 'flow-node'; fnClutchEl.textContent = 'Kopling: Lepas'; fnWheelEl.className = 'flow-node';
+      } else if (clutchFlag === 'g' || clutchFlag === 'x') {
+        fnClutchEl.className = 'flow-node bad'; fnClutchEl.textContent = clutchFlag === 'g' ? 'Kopling: Gredek' : 'Kopling: Selip'; fnWheelEl.className = 'flow-node slip';
+      } else {
+        fnClutchEl.className = 'flow-node on'; fnClutchEl.textContent = 'Kopling: Menempel'; fnWheelEl.className = 'flow-node wheel-on';
+      }
     }
-    if (wClutch >= 0.25) {
-      syms.push({ cls: 'b-bad', tag: 'GREDEK', text: 'Takeoff shudder / gredek & delayed clutch bite (Kampas/mangkok selip).' });
+
+    const rR = wearRoller >= 100 ? 0 : dRoller;
+    const rB = wearBelt   >= 100 ? 0 : dBelt;
+    const rC = wearClutch >= 100 ? 0 : dClutch;
+    const rS = wearSpring >= 100 ? 0 : dSpring;
+    const rateKey = `${autoWearOn}|${isPlaying}|${rR >= 1.1 ? 2 : (rR >= 0.08 ? 1 : 0)}|${rB >= 1.1 ? 2 : (rB >= 0.08 ? 1 : 0)}|${rC >= 1.1 ? 2 : (rC >= 0.08 ? 1 : 0)}|${rS >= 1.1 ? 2 : (rS >= 0.08 ? 1 : 0)}`;
+    if (rateKey !== lastRateKey) {
+      lastRateKey = rateKey;
+      setRateBadge(rRollerEl, rR);
+      setRateBadge(rBeltEl, rB);
+      setRateBadge(rClutchEl, rC);
+      setRateBadge(rSpringEl, rS);
     }
-    if (wRoller >= 0.3) {
-      syms.push({ cls: 'b-warn', tag: 'ROLLER', text: 'Delayed upshift & reduced top speed (Akselerasi tertunda, roller peyang).' });
+
+    if (forceUi || nowMs - lastUiMs >= 90 || lastUiMs === 0) {
+      lastUiMs = nowMs;
+      mRatioEl.textContent = `${displayRatio.toFixed(2)} : 1`;
+      mRatioNoteEl.textContent = displayRatio > 1.7 ? 'Berat / Torsi Awal' : (displayRatio > 1.15 ? 'Menengah / Akselerasi' : 'Overdrive / Top Speed');
+      mSpeedEl.textContent = `${Math.round(speedKmh)} km/h`;
+      mRpmChainEl.textContent = `Sec: ${Math.round(secRPMDisplay)} RPM`;
+
+      const bTempR = Math.round(beltTemp);
+      mBslipEl.textContent = `${Math.round(beltSlipPct)}%`;
+      mBeltTempEl.textContent = `Belt: ${bTempR}°C` + (bTempR >= 130 ? ' (PANAS!)' : '');
+      mBeltTempEl.style.color = bTempR >= 130 ? '#f87171' : (bTempR >= 95 ? '#fbbf24' : '#94a3b8');
+
+      const blTempR = Math.round(bellTemp);
+      mCslipEl.textContent = `${Math.round(clutchSlipPct)}%`;
+      mBellTempEl.textContent = `Bell: ${blTempR}°C` + (blTempR >= 155 ? ' (GOSONG!)' : '');
+      mBellTempEl.style.color = blTempR >= 155 ? '#818cf8' : (blTempR >= 115 ? '#fbbf24' : '#94a3b8');
+
+      const cvtR = Math.round(cvtTemp);
+      mCvtTempEl.textContent = `${cvtR} °C`;
+      mCvtTempEl.style.color = cvtR >= 110 ? '#f87171' : (cvtR >= 85 ? '#fbbf24' : '#fff');
+      mCvtNoteEl.textContent = cvtR >= 110 ? 'Overheat / Panas Ekstrem' : (cvtR >= 85 ? 'Warm / Beban Berat' : 'Normal / Cool');
+
+      mOdomEl.textContent = `${Math.round(odomKm).toLocaleString()} km`;
+      mOdomNoteEl.textContent = autoWearOn ? (isPlaying ? `Aging ${wearScale}× Active` : 'Paused') : 'Auto-Wear OFF';
     }
-    if (wBelt >= 0.3) {
-      syms.push({ cls: 'b-bad', tag: 'V-BELT', text: 'High-RPM belt slip / ngelos & risk of snapping (V-belt aus/glazing).' });
+
+    // Active Domino Links (heat-gated Bell→Per so it only triggers when bell is actually hot)
+    const domSpringBelt = wSpring >= 0.25;
+    const domClutchSpring = wClutch >= 0.25 && bellTemp >= 115;
+    const domRollerAll = wRoller >= 0.25;
+    const domBeltNeighbors = wBelt >= 0.25;
+    const dominoKey = `${domSpringBelt}|${domClutchSpring}|${domRollerAll}|${domBeltNeighbors}`;
+    if (dominoKey !== lastDominoKey) {
+      lastDominoKey = dominoKey;
+      const dItems = [];
+      if (domSpringBelt) dItems.push({ c: 'Per→Belt', t: 'Weak torque spring reduces pinch → V-belt slips, heats & glazes faster.' });
+      if (domClutchSpring) dItems.push({ c: 'Bell→Per', t: 'Overheated clutch bell conducts heat straight into Torque Spring → softens temper.' });
+      if (domRollerAll) dItems.push({ c: 'Roller→All', t: 'Flat-spotted rollers drag & hold higher RPM → speeds up V-belt & clutch wear.' });
+      if (domBeltNeighbors) dItems.push({ c: 'Belt→R/K', t: 'Belt whip hammers roller ramp & sheds dust → accelerates roller & clutch wear.' });
+      if (dItems.length === 0) {
+        dominoBoxEl.innerHTML = `<div class="domino-item"><span class="badge b-ok">OK</span><span>No active domino chain (Semua komponen saling menjaga kondisi optimal).</span></div>`;
+      } else {
+        dominoBoxEl.innerHTML = dItems
+          .map(d => `<div class="domino-item"><span class="domino-chain">${d.c}</span><span>${d.t}</span></div>`)
+          .join('');
+      }
     }
-    if (wSpring >= 0.3) {
-      syms.push({ cls: 'b-warn', tag: 'SPRING', text: 'Premature upshift, belt slip & weak hill climb (Tarikan berat di tanjakan, per CVT lemah).' });
+
+    const overheatFlag = cvtTemp >= 105 || bellTemp >= 155;
+    const symKey = `${wRoller >= 0.3}|${wBelt >= 0.3}|${wClutch >= 0.25}|${wSpring >= 0.3}|${overheatFlag}|${wRoller < 0.2 && wBelt < 0.2 && wClutch < 0.2 && wSpring < 0.2}`;
+    if (symKey !== lastSymKey) {
+      lastSymKey = symKey;
+      const syms = [];
+      if (wRoller < 0.2 && wBelt < 0.2 && wClutch < 0.2 && wSpring < 0.2 && !overheatFlag) {
+        syms.push({ cls: 'b-ok', tag: 'OK', text: 'Optimal CVT condition (Kondisi prima & responsif).' });
+      }
+      if (overheatFlag) syms.push({ cls: 'b-bad', tag: 'PANAS', text: 'High CVT / bell heat — risk of blued bell (gosong) & rapid spring fade.' });
+      if (wClutch >= 0.25) syms.push({ cls: 'b-bad', tag: 'GREDEK', text: 'Takeoff shudder / gredek & dust buildup (Kampas/mangkok selip).' });
+      if (wRoller >= 0.3) syms.push({ cls: 'b-warn', tag: 'ROLLER', text: 'Delayed upshift & higher RPM load (Akselerasi tertunda, roller peyang).' });
+      if (wBelt >= 0.3) syms.push({ cls: 'b-bad', tag: 'V-BELT', text: 'High-RPM belt slip / ngelos & whip vibration (V-belt aus/glazing).' });
+      if (wSpring >= 0.3) syms.push({ cls: 'b-warn', tag: 'SPRING', text: 'Premature upshift, belt slip & weak hill climb (Tarikan berat di tanjakan).' });
+      symBoxEl.innerHTML = syms
+        .map(s => `<div class="symptom-item"><span class="badge ${s.cls}">${s.tag}</span><span>${s.text}</span></div>`)
+        .join('');
     }
-    document.getElementById('symptom-box').innerHTML = syms
-      .map(s => `<div class="symptom-item"><span class="badge ${s.cls}">${s.tag}</span><span>${s.text}</span></div>`)
-      .join('');
   }
 
-  // ==================== 3D LABELS ====================
   const tmpV = new THREE.Vector3();
   function updateLabels() {
     if (!showLabels) return;
     const w = window.innerWidth, h = window.innerHeight;
     labelEls.forEach(({ el, pos }) => {
       tmpV.copy(pos).project(camera);
-      if (tmpV.z > 1) { el.style.display = 'none'; return; }
+      const px = Math.round((tmpV.x * 0.5 + 0.5) * w);
+      const py = Math.round((-tmpV.y * 0.5 + 0.5) * h);
+      if (tmpV.z > 1 || px < -90 || px > w + 90 || py < -40 || py > h + 40) {
+        el.style.display = 'none';
+        return;
+      }
       el.style.display = 'block';
-      el.style.left = ((tmpV.x * 0.5 + 0.5) * w) + 'px';
-      el.style.top = ((-tmpV.y * 0.5 + 0.5) * h) + 'px';
+      el.style.left = px + 'px';
+      el.style.top = py + 'px';
     });
   }
 
   function onResize() {
-    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
@@ -1111,15 +1856,16 @@ function initSimulator() {
     if (camGoal) {
       camera.position.lerp(camGoal.pos, 0.08);
       controls.target.lerp(camGoal.target, 0.08);
-      if (camera.position.distanceTo(camGoal.pos) < 0.05) camGoal = null;
+      if (camera.position.distanceTo(camGoal.pos) < 0.08) camGoal = null;
     }
     controls.update();
-    updateSimulation(dt);
+    updateSimulation(dt, now);
     updateLabels();
     renderer.render(scene, camera);
   }
-  updateSliderText();
-  updateSimulation(0.016);
+  updateControlTexts();
+  syncWearDisplay();
+  updateSimulation(0.016, performance.now(), true);
   requestAnimationFrame(animate);
 }
 </script>
